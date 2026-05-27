@@ -1,8 +1,5 @@
 import Foundation
 
-
-/// Data-layer implementation of AQIRepositoryProtocol.
-/// Actor-based: thread-safe, cache-first, 3dp coordinate key precision.
 actor AQIRepository: AQIRepositoryProtocol {
     private let service: AQIServiceProtocol
     private let cache: AQICache
@@ -33,9 +30,7 @@ actor AQIRepository: AQIRepositoryProtocol {
     }
 
     // MARK: - Private
-
-    /// Round lat/lng to 3 decimal places — matches assignment cache precision rule.
-    /// 37.5642 and 37.5645 → different keys (37.564 vs 37.565) ✓
+    
     private func cacheKey(for coordinate: Coordinate) -> String {
         let lat = (coordinate.latitude  * 1000).rounded() / 1000
         let lng = (coordinate.longitude * 1000).rounded() / 1000

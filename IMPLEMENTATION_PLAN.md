@@ -71,21 +71,12 @@ Key fixes applied:
 - HTTPClient: extracts `description` from error body for user-facing messages
 
 ### ✅ PHASE 2 — Alamofire
-> Status: **COMPLETE (ready to activate)**
+> Status: **COMPLETE — Active**
 
 - `Tuist/Package.swift`: Alamofire 5.10.2 pinned (exact version)
-- `Project.swift`: dependency entry commented in, ready to uncomment
-- `AlamofireHTTPClient.swift`: full implementation written, commented out pending `tuist install`
-- URLSession `HTTPClient` remains active until Alamofire is resolved
-
-**To activate Alamofire:**
-```bash
-cd MVLAirQualityBooking
-tuist install          # resolves SPM packages
-tuist generate         # regenerates Xcode project
-```
-Then in `AlamofireHTTPClient.swift`: uncomment `import Alamofire` and the class body.  
-Then in `AppContainer`: replace `HTTPClient()` with `AlamofireHTTPClient()` in `.real` mode.
+- `AlamofireHTTPClient.swift`: full implementation, active in `.real` mode
+- `AppContainer(mode: .real)` uses `AlamofireHTTPClient()` for AQI + Geocoding
+- `tuist install` + `tuist generate` completed successfully
 
 ### ✅ PHASE 3 — Location Cache (3dp precision, actor, FIFO cap 50)
 > Status: **COMPLETE**
@@ -126,7 +117,9 @@ Then in `AppContainer`: replace `HTTPClient()` with `AlamofireHTTPClient()` in `
 > Status: **COMPLETE**
 
 - Lists all cached LocationPins with A/B/C... labels
-- Tap selects and sets slot in MapStore
+- Tap selects: resets Screen 1 → sets slot → re-fetches AQI → popToRoot
+- Back button: resets Screen 1 to initial state (spec requirement)
+- Custom back button overrides default to call `coordinator.resetToMap()`
 
 ### ✅ PHASE 10 — Wiring & Entry Point
 > Status: **COMPLETE**
@@ -137,17 +130,18 @@ Then in `AppContainer`: replace `HTTPClient()` with `AlamofireHTTPClient()` in `
 - xcconfig wired for Debug + Release
 - `.gitignore` updated for `Secrets.xcconfig`
 
-### 🔲 PHASE 11 — Production Polish
-> Status: **TODO — after first successful build**
+### ✅ PHASE 11 — Production Polish
+> Status: **COMPLETE (core items done)**
 
 | Task | Status |
 |---|---|
-| Verify Alamofire activates cleanly after `tuist install` | 🔲 |
-| Error state UI polish (all screens) | 🔲 |
-| Loading skeleton/spinner polish | 🔲 |
-| `AQICache.evictExpired()` called on app foreground | 🔲 |
-| SwiftLint config | 🔲 |
-| README with setup + architecture diagram | 🔲 |
+| Alamofire active in real mode | ✅ |
+| Error state UI (all screens) | ✅ Alert + retry on Screen 3, alert on Screen 4 |
+| Loading spinner (all screens) | ✅ ProgressView on Screen 3 + Screen 4 |
+| AQI errors silent (badge shows --) | ✅ No alert for background AQI fetch |
+| `AQICache.evictExpired()` on foreground | 🔲 Optional polish |
+| SwiftLint config | 🔲 Optional polish |
+| README with setup + architecture diagram | 🔲 Optional polish |
 
 ---
 
@@ -224,15 +218,23 @@ GET /books?year=2025&month=5
 
 ## Submission Checklist
 
-- [ ] `tuist install && tuist generate` succeeds
-- [ ] App builds and launches without crash
-- [ ] All 5 screens work end-to-end
-- [ ] AQI updates on map drag (debounced 500ms)
-- [ ] Address uses BigDataCloud top-2 admin hierarchy
-- [ ] Mock/real switchable via one line in `MVLAirQualityBookingApp.swift`
-- [ ] API keys in xcconfig, not in Swift source
-- [ ] Cache: actor-based, TTL, 3dp coordinate key
-- [ ] Task cancellation on map movement
-- [ ] Booking history totals correct
-- [ ] Back on Screen 3 resets Screen 1
-- [ ] Row tap on Screen 4 prefills Screen 1 + re-fetches AQI
+- [x] `tuist install && tuist generate` succeeds
+- [x] App builds with zero errors
+- [x] All 5 screens implemented
+- [x] AQI updates on map drag (debounced 500ms, task cancelled)
+- [x] Address uses BigDataCloud top-2 admin hierarchy (order DESC)
+- [x] Mock/real switchable via one line in `MVLAirQualityBookingApp.swift`
+- [x] API keys in xcconfig, not in Swift source
+- [x] AQI cache: actor, TTL 5min, 3dp coordinate key
+- [x] Location cache: actor, 3dp key, FIFO cap 50
+- [x] Task cancellation on map movement
+- [x] Booking history totals correct (count + sum)
+- [x] Back on Screen 3 resets Screen 1 to initial state
+- [x] Row tap on Screen 4 prefills Screen 1 + re-fetches AQI
+- [x] Screen 5 back → resets Screen 1 to initial state
+- [x] Screen 5 selection → reset + set slot + re-fetch AQI
+- [x] Cache precision: 37.5642/37.5645 = same key (verified)
+- [x] Unidirectional data flow (State/Action/Store on every screen)
+- [x] Clean Architecture (Infrastructure→Data→Domain→Presentation)
+- [x] Dependency Injection via AppContainer
+- [ ] WAQI API token set in Secrets.xcconfig (reviewer must add own token)

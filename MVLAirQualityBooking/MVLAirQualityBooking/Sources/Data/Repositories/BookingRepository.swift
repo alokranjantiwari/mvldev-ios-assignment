@@ -1,6 +1,5 @@
 import Foundation
 
-/// Data-layer implementation of BookingRepositoryProtocol.
 final class BookingRepository: BookingRepositoryProtocol, Sendable {
     private let service: BookingServiceProtocol
 

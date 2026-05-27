@@ -38,10 +38,13 @@ final class LocationDetailStore: ObservableObject {
         switch action {
 
         case .nicknameChanged(let text):
-            // Max 20 characters
-            let trimmed = String(text.prefix(20))
-            state.nickname = trimmed
-            state.nicknameError = text.count > 20 ? "Nickname must be 20 characters or fewer" : nil
+            // Cap at 20 characters — show error while typing if over limit
+            // but still allow the text field to show what was typed (up to 20)
+            state.nickname = String(text.prefix(20))
+            // Error shown only when user tries to type beyond 20 (text arrives before prefix)
+            state.nicknameError = text.count > 20
+                ? "Maximum 20 characters"
+                : nil
 
         case .confirmTapped:
             let nickname = state.nickname.trimmingCharacters(in: .whitespaces)

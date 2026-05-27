@@ -92,9 +92,9 @@ struct BookingHistoryRow: View {
     let record: BookingRecord
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            locationLine(label: "A", name: record.locationA.name)
-            locationLine(label: "B", name: record.locationB.name)
+        VStack(alignment: .leading, spacing: 8) {
+            locationLine(label: "A", name: record.locationA.name, aqi: record.locationA.aqi)
+            locationLine(label: "B", name: record.locationB.name, aqi: record.locationB.aqi)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
@@ -103,16 +103,29 @@ struct BookingHistoryRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
-    private func locationLine(label: String, name: String) -> some View {
+    private func locationLine(label: String, name: String, aqi: Int) -> some View {
         HStack(spacing: 10) {
+            // Slot label
             Text(label)
                 .font(.system(size: 13, weight: .bold))
                 .frame(width: 16, alignment: .leading)
+
+            // Location name
             Text(name)
                 .font(.system(size: 13))
                 .lineLimit(1)
                 .truncationMode(.tail)
+
             Spacer()
+
+            // AQI value
+            HStack(spacing: 3) {
+                Text("aqi")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                Text("\(aqi)")
+                    .font(.system(size: 13, weight: .semibold))
+            }
         }
     }
 }

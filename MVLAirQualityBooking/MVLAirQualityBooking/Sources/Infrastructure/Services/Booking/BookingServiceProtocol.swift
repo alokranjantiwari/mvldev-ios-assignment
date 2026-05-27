@@ -16,7 +16,9 @@ struct PostBooksRequest: Encodable, Sendable {
 }
 
 /// Exact response body per assignment spec
+/// Includes optional `id` field — spec says "additional fields such as id are included"
 struct PostBooksResponse: Decodable, Sendable {
+    let id: String?             // server-assigned booking ID (optional per spec)
     let a: BookLocationDTO
     let b: BookLocationDTO
     let price: Double

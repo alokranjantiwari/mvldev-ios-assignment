@@ -1,6 +1,5 @@
 import Foundation
 
-/// Data-layer implementation of GeocodingRepositoryProtocol.
 final class GeocodingRepository: GeocodingRepositoryProtocol, Sendable {
     private let service: GeocodingServiceProtocol
 
