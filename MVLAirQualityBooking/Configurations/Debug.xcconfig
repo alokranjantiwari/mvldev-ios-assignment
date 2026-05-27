@@ -1,0 +1,12 @@
+// Debug configuration
+// Copy Secrets.xcconfig.template → Secrets.xcconfig and fill in real values
+// Secrets.xcconfig is gitignored
+
+#include? "Secrets.xcconfig"
+
+WAQI_BASE_URL = https://api.waqi.info
+
+// WAQI_API_TOKEN is provided by Secrets.xcconfig (gitignored)
+// For CI/CD: inject via environment variable
+// Fallback for local dev without Secrets.xcconfig:
+WAQI_API_TOKEN = demo

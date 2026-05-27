@@ -1,0 +1,7 @@
+// Release configuration
+// Real values are injected via CI/CD environment variables
+// Never hardcode secrets here
+
+WAQI_API_TOKEN = $(WAQI_API_TOKEN)
+GEOCODING_BASE_URL = https://nominatim.openstreetmap.org
+WAQI_BASE_URL = https://api.waqi.info
