@@ -10,7 +10,6 @@ struct BookingHistoryView: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 summaryColumn(title: "Total Count", value: "\(store.state.totalCount)")
-                Divider().frame(height: 40)
                 summaryColumn(title: "Total Price", value: priceFormatted(store.state.totalPrice))
             }
             .padding(.vertical, 24)
@@ -33,15 +32,18 @@ struct BookingHistoryView: View {
                         ForEach(Array(store.state.bookings.enumerated()), id: \.element.id) { index, record in
                             if index > 0 {
                                 Divider()
-                                    .padding(.horizontal, DesignSystem.screenHPad)
                             }
-                            BookingHistoryRow(record: record)
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    store.dispatch(.rowTapped(record))
-                                }
+                            BookingHistoryPairRow(
+                                locationAName: record.locationA.name,
+                                locationBName: record.locationB.name
+                            )
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                store.dispatch(.rowTapped(record))
+                            }
                         }
                     }
+                    .padding(.top, DesignSystem.historyHeaderListGap)
                 }
             }
         }
@@ -71,43 +73,12 @@ struct BookingHistoryView: View {
         VStack(spacing: 8) {
             Text(title)
                 .font(.system(size: 14))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.aqiLabelColor)
             Text(value)
                 .font(.system(size: 28, weight: .bold))
                 .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private func priceFormatted(_ price: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.maximumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: price)) ?? "\(Int(price))"
-    }
-}
-
-// MARK: - History Row
-
-struct BookingHistoryRow: View {
-    let record: BookingRecord
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(record.locationA.name)
-                .font(.system(size: 14, weight: .semibold))
-                .lineLimit(2)
-            Text(record.locationB.name)
-                .font(.system(size: 14, weight: .semibold))
-                .lineLimit(2)
-            Text(priceFormatted(record.price))
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(DesignSystem.aqiLabelColor)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, DesignSystem.screenHPad)
-        .padding(.vertical, DesignSystem.listRowSpacing)
     }
 
     private func priceFormatted(_ price: Double) -> String {

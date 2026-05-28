@@ -46,12 +46,25 @@ struct BookingConfirmView: View {
 
     private func confirmedContent(record: BookingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            pinSection(slot: "A", pin: store.state.pinA, location: record.locationA)
-            pinSection(slot: "B", pin: store.state.pinB, location: record.locationB)
+            BookingSummaryLocationSection(
+                slot: "A",
+                locationName: store.state.pinA.address,
+                aqi: record.locationA.aqi,
+                nickname: store.state.pinA.nickname
+            )
+
+            Divider()
+                .padding(.horizontal, DesignSystem.screenHPad)
+
+            BookingSummaryLocationSection(
+                slot: "B",
+                locationName: store.state.pinB.address,
+                aqi: record.locationB.aqi,
+                nickname: store.state.pinB.nickname
+            )
 
             Spacer(minLength: 0)
 
-            // Bottom: price row (leading/trailing) then V button — mockup
             VStack(alignment: .leading, spacing: DesignSystem.priceToButtonSpacing) {
                 HStack {
                     Text("price")
@@ -69,16 +82,6 @@ struct BookingConfirmView: View {
             }
             .padding(.horizontal, DesignSystem.screenHPad)
             .padding(.bottom, DesignSystem.bottomVPad)
-        }
-    }
-
-    private func pinSection(slot: String, pin: LocationPin, location: BookingLocation) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LocationSectionHeader(slot: slot, title: pin.address)
-            AQIDetailRow(value: location.aqi)
-            if let nickname = pin.nickname, !nickname.isEmpty {
-                DetailLabelRow(label: "nickname", value: nickname)
-            }
         }
     }
 

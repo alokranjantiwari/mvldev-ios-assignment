@@ -35,7 +35,13 @@ enum DesignSystem {
     static let pinH: CGFloat              = 54
     static let screenHPad: CGFloat        = 20
     static let sectionTopPad: CGFloat     = 24
-    static let detailIndent: CGFloat      = 32
+    static let detailIndent: CGFloat        = 32
+    static let slotLetterWidth: CGFloat     = 20
+    static let headerTitleGap: CGFloat      = 12
+    static let metadataLabelWidth: CGFloat  = 72   // "aqi" / "nickname" column — leading-aligned
+    static let metadataLabelValueGap: CGFloat = 24 // horizontal gap label → value
+    static let historyPairCellHeight: CGFloat = 96
+    static let historyHeaderListGap: CGFloat  = 8
     static let bottomVHeight: CGFloat       = 56
     static let bottomVPad: CGFloat          = 32
     static let fieldToButtonSpacing: CGFloat = 32  // nickname field → V button (Screen 2)
