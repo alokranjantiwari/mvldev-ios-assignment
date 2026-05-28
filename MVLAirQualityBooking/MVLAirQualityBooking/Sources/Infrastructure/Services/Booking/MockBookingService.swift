@@ -34,22 +34,22 @@ final class MockBookingService: BookingServiceProtocol, Sendable {
 
 private enum MockBookingData {
     static let records: [BookRecordDTO] = [
-        // Record 1 — exact from spec
+        // Record 1 — matches spec JSON structure (names in English for display)
         BookRecordDTO(
-            a: BookLocationDTO(latitude: 36.564, longitude: 127.001, aqi: 30, name: "서울 A 위치"),
-            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 40, name: "서울 B 위치"),
+            a: BookLocationDTO(latitude: 36.564, longitude: 127.001, aqi: 30, name: "Seoul Location A"),
+            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 40, name: "Seoul Location B"),
             price: 10000
         ),
-        // Record 2 — exact from spec
+        // Record 2
         BookRecordDTO(
-            a: BookLocationDTO(latitude: 36.577, longitude: 127.033, aqi: 50, name: "서울 C 위치"),
-            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 60, name: "서울 D 위치"),
+            a: BookLocationDTO(latitude: 36.577, longitude: 127.033, aqi: 50, name: "Seoul Location C"),
+            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 60, name: "Seoul Location D"),
             price: 20000
         ),
-        // Record 3 — additional mock record for richer history display
+        // Record 3 — additional
         BookRecordDTO(
-            a: BookLocationDTO(latitude: 37.564, longitude: 126.978, aqi: 75, name: "서울 E 위치"),
-            b: BookLocationDTO(latitude: 37.551, longitude: 126.988, aqi: 88, name: "서울 F 위치"),
+            a: BookLocationDTO(latitude: 37.564, longitude: 126.978, aqi: 75, name: "Seoul Location E"),
+            b: BookLocationDTO(latitude: 37.551, longitude: 126.988, aqi: 88, name: "Seoul Location F"),
             price: 15000
         )
     ]

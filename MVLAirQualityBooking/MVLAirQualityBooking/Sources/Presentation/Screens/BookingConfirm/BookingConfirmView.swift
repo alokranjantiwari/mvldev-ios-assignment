@@ -19,15 +19,12 @@ struct BookingConfirmView: View {
                 errorContent
             }
         }
+        .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
-        // Custom back button — spec: back returns to initial state of Screen 1
-        .navigationBarBackButtonHidden(true)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Back") {
-                    coordinator.resetToMap()
-                }
-                .foregroundStyle(.primary)
+        .navigationChevronBack {
+            coordinator.popToRoot()
+            Task { @MainActor in
+                coordinator.mapStore.dispatch(.reset)
             }
         }
         .onAppear {
@@ -38,91 +35,52 @@ struct BookingConfirmView: View {
             set: { if !$0 { store.dispatch(.clearError) } }
         )) {
             Button("Retry") { store.dispatch(.retry) }
-            Button("Cancel", role: .cancel) { coordinator.resetToMap() }
+            Button("Cancel", role: .cancel) {
+                coordinator.popToRoot()
+                Task { @MainActor in coordinator.mapStore.dispatch(.reset) }
+            }
         } message: {
             Text(store.state.error ?? "")
         }
     }
 
-    // MARK: - Confirmed Content
-
     private func confirmedContent(record: BookingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            pinSection(slot: "A", pin: store.state.pinA, location: record.locationA)
+            pinSection(slot: "B", pin: store.state.pinB, location: record.locationB)
 
-            // Location A section
-            locationSection(label: "A", location: record.locationA)
-            Divider()
+            Spacer(minLength: 0)
 
-            // Location B section
-            locationSection(label: "B", location: record.locationB)
-            Divider()
+            // Bottom: price row (leading/trailing) then V button — mockup
+            VStack(alignment: .leading, spacing: DesignSystem.priceToButtonSpacing) {
+                HStack {
+                    Text("price")
+                        .font(DesignSystem.bodyFont())
+                        .foregroundStyle(DesignSystem.aqiLabelColor)
+                    Spacer()
+                    Text(priceFormatted(record.price))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(.black)
+                }
 
-            // Price row
-            HStack {
-                Text("price")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 80, alignment: .leading)
-                Spacer()
-                Text(priceFormatted(record.price))
-                    .font(.system(size: 16, weight: .semibold))
+                PrimaryVButton(title: "V") {
+                    coordinator.push(.bookingHistory)
+                }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-
-            Spacer()
-
-            // V button → Screen 4
-            Button {
-                coordinator.push(.bookingHistory)
-            } label: {
-                Text("V")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(Color.yellow)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
+            .padding(.horizontal, DesignSystem.screenHPad)
+            .padding(.bottom, DesignSystem.bottomVPad)
         }
     }
 
-    // MARK: - Location Section
-
-    private func locationSection(label: String, location: BookingLocation) -> some View {
+    private func pinSection(slot: String, pin: LocationPin, location: BookingLocation) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                Text(label)
-                    .font(.system(size: 20, weight: .bold))
-                Text(location.name)
-                    .font(.system(size: 16, weight: .semibold))
-                    .lineLimit(2)
+            LocationSectionHeader(slot: slot, title: pin.address)
+            AQIDetailRow(value: location.aqi)
+            if let nickname = pin.nickname, !nickname.isEmpty {
+                DetailLabelRow(label: "nickname", value: nickname)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, 8)
-
-            infoRow(label: "aqi", value: "\(location.aqi)")
         }
     }
-
-    private func infoRow(label: String, value: String) -> some View {
-        HStack {
-            Text(label)
-                .font(.system(size: 14))
-                .foregroundStyle(.secondary)
-                .frame(width: 80, alignment: .leading)
-            Text(value)
-                .font(.system(size: 14, weight: .medium))
-            Spacer()
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-    }
-
-    // MARK: - Error Content
 
     private var errorContent: some View {
         VStack(spacing: 20) {
@@ -137,20 +95,14 @@ struct BookingConfirmView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Button("Retry") { store.dispatch(.retry) }
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(Color.yellow)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .padding(.horizontal, 20)
+            PrimaryVButton(title: "Retry") {
+                store.dispatch(.retry)
+            }
+            .padding(.horizontal, DesignSystem.screenHPad)
             Spacer()
         }
         .frame(maxWidth: .infinity)
     }
-
-    // MARK: - Helpers
 
     private func priceFormatted(_ price: Double) -> String {
         let formatter = NumberFormatter()

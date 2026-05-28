@@ -10,47 +10,29 @@ struct MapView: View {
     @StateObject private var locationManager = LocationManager()
 
     var body: some View {
-        ZStack(alignment: .center) {
-
-            // MARK: Full-screen map (moves under the fixed pin)
+        ZStack {
             MapRepresentable(
                 centerCoordinate: store.state.centerCoordinate,
-                onRegionChanged: { coordinate in
-                    store.dispatch(.mapMoved(coordinate))
-                }
+                onRegionChanged: { store.dispatch(.mapMoved($0)) }
             )
             .ignoresSafeArea()
 
-            // MARK: Fixed center pin — always at screen center
-            Image(systemName: "mappin.circle.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(.black)
-                .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
-                // Offset up by half its height so the pin tip sits at center
-                .offset(y: -20)
+            Image("icon-pin")
+                .resizable()
+                .frame(width: DesignSystem.pinW, height: DesignSystem.pinH)
+                .offset(y: -(DesignSystem.pinH / 2))
+                .allowsHitTesting(false)
 
-            // MARK: AQI badge — top right, respects safe area
-            VStack {
-                HStack {
-                    Spacer()
-                    AQIBadgeView(
-                        aqi: store.state.currentAQI,
-                        isLoading: store.state.isLoadingAQI
-                    )
-                    .padding(.trailing, 16)
-                }
-                .padding(.top, 60) // below status bar
+            VStack(spacing: 0) {
+                aqiBar
                 Spacer()
-            }
-
-            // MARK: Bottom panel — A/B labels + V button
-            VStack {
-                Spacer()
-                bottomPanel
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            bottomContainer
+        }
         .onAppear {
-            // Wire location callback before requesting — avoids race condition
+            store.dispatch(.refreshCacheState)
             locationManager.onLocationReceived = { [weak store] coord in
                 store?.dispatch(.userLocationReceived(coord))
             }
@@ -67,126 +49,118 @@ struct MapView: View {
         .navigationBarHidden(true)
     }
 
-    // MARK: - Bottom Panel
+    private var aqiBar: some View {
+        HStack {
+            Spacer()
+            HStack(alignment: .center, spacing: 6) {
+                Text("aqi")
+                    .font(DesignSystem.titleFont())
+                    .foregroundStyle(DesignSystem.aqiLabelColor)
 
-    private var bottomPanel: some View {
-        HStack(alignment: .center, spacing: 12) {
-            // A and B labels stacked vertically
-            VStack(spacing: 8) {
-                locationLabel(slot: .a, pin: store.state.locationA)
-                locationLabel(slot: .b, pin: store.state.locationB)
+                if store.state.isLoadingAQI {
+                    ProgressView()
+                        .scaleEffect(0.75)
+                        .tint(DesignSystem.aqiValueColor)
+                        .frame(width: 24, height: 24)
+                } else {
+                    Text(store.state.currentAQI.map { "\($0)" } ?? "--")
+                        .font(DesignSystem.titleFont())
+                        .foregroundStyle(DesignSystem.aqiValueColor)
+                }
             }
-
-            // V button — fixed width, right side
-            vButton
+            .padding(.trailing, 16)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
-        .padding(.bottom, 32)
-        .background(Color(.systemBackground).opacity(0.95))
+        .frame(height: DesignSystem.aqiBarH)
+        .frame(maxWidth: .infinity)
+        .background(DesignSystem.navBarBg)
     }
 
-    // MARK: - Location Label
+    /// White panel pinned to the bottom edge; background fills through the home-indicator area.
+    private var bottomContainer: some View {
+        bottomPanel
+            .frame(maxWidth: .infinity)
+            .background {
+                DesignSystem.bottomBg
+                    .ignoresSafeArea(edges: .bottom)
+            }
+    }
+
+    private var bottomPanel: some View {
+        HStack(alignment: .top, spacing: 0) {
+            VStack(spacing: DesignSystem.labelGap) {
+                locationLabel(slot: .a, pin: store.state.locationA)
+                    .frame(height: DesignSystem.labelH)
+                locationLabel(slot: .b, pin: store.state.locationB)
+                    .frame(height: DesignSystem.labelH)
+            }
+            .padding(.leading, DesignSystem.labelHPad)
+            .padding(.trailing, 8)
+            .padding(.top, DesignSystem.labelTopPad)
+            .padding(.bottom, DesignSystem.labelBottomPad)
+
+            vButton
+                .frame(width: DesignSystem.vBtnWidth, height: DesignSystem.vBtnH)
+                .padding(.top, DesignSystem.vBtnVPad)
+                .padding(.bottom, DesignSystem.vBtnVPad)
+                .padding(.trailing, DesignSystem.vBtnHPad)
+        }
+        .frame(height: DesignSystem.bottomPanelH, alignment: .top)
+    }
 
     private func locationLabel(slot: LocationSlot, pin: LocationPin?) -> some View {
         Button {
-            // Spec: tap navigates to Screen 2 ONLY when address is set
-            // Additional feature (Screen 5) is triggered when slot is empty
             if let pin {
                 coordinator.push(.locationDetail(pinID: pin.id, slot: slot))
             } else {
-                // Additional feature: show cached locations picker
                 coordinator.push(.cachedLocations(slot: slot))
             }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Text(slot.rawValue)
-                    .font(.system(size: 15, weight: .bold))
-                    .frame(width: 18, alignment: .leading)
+                    .font(DesignSystem.titleFont())
+                    .foregroundStyle(.black)
+                    .frame(width: 20, alignment: .leading)
 
                 Text(pin?.displayName ?? "")
-                    .font(.system(size: 14))
+                    .font(DesignSystem.bodyFont())
                     .foregroundStyle(pin == nil ? Color(.tertiaryLabel) : Color(.label))
                     .lineLimit(1)
                     .truncationMode(.tail)
 
                 Spacer()
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.horizontal, 12)
-            .background(Color(.secondarySystemBackground))
+            .background(DesignSystem.labelBg)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
-        // Disable tap when no pin set AND no cached locations to show
-        // (core spec: only navigate when address is displayed)
-        .disabled(pin == nil && !store.state.hasCachedLocations)
     }
 
-    // MARK: - V Button
-
     private var vButton: some View {
-        Button {
-            handleVButton()
-        } label: {
+        Button { handleVButton() } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.yellow)
-                    .frame(width: 56, height: 56)
-
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(DesignSystem.yellow)
                 if store.state.isSettingLocation {
-                    ProgressView()
-                        .tint(.black)
+                    ProgressView().tint(.black)
                 } else {
                     Text(store.state.buttonTitle)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(DesignSystem.titleFont())
                         .foregroundStyle(.black)
                         .multilineTextAlignment(.center)
+                        .lineLimit(2)
                 }
             }
         }
         .disabled(store.state.isSettingLocation)
     }
 
-    // MARK: - V Button Handler
-
     private func handleVButton() {
         switch store.state.buttonState {
-        case .setA, .setB:
-            store.dispatch(.setLocationTapped)
-        case .book:
-            // Both pins guaranteed non-nil when buttonState == .book
-            coordinator.push(.bookingConfirm)
+        case .setA, .setB: store.dispatch(.setLocationTapped)
+        case .book:         coordinator.push(.bookingConfirm)
         }
-    }
-}
-
-// MARK: - AQI Badge
-
-struct AQIBadgeView: View {
-    let aqi: Int?
-    let isLoading: Bool
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Text("aqi")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-            if isLoading {
-                ProgressView()
-                    .scaleEffect(0.7)
-                    .frame(width: 20, height: 20)
-            } else {
-                Text(aqi.map { "\($0)" } ?? "--")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.primary)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color(.systemBackground).opacity(0.92))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
     }
 }
 
@@ -196,43 +170,30 @@ struct MapRepresentable: UIViewRepresentable {
     let centerCoordinate: Coordinate
     let onRegionChanged: (Coordinate) -> Void
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onRegionChanged: onRegionChanged)
-    }
+    func makeCoordinator() -> Coordinator { Coordinator(onRegionChanged: onRegionChanged) }
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
         map.delegate = context.coordinator
         map.showsUserLocation = true
         map.isRotateEnabled = false
-        // Set initial region — will be overridden when user location arrives
-        let region = MKCoordinateRegion(
-            center: centerCoordinate.clCoordinate,
-            latitudinalMeters: 2000,
-            longitudinalMeters: 2000
+        map.setRegion(
+            MKCoordinateRegion(center: centerCoordinate.clCoordinate,
+                               latitudinalMeters: 2000, longitudinalMeters: 2000),
+            animated: false
         )
-        map.setRegion(region, animated: false)
         return map
     }
 
     func updateUIView(_ mapView: MKMapView, context: Context) {
-        // Guard: only re-center when the coordinator is NOT currently handling
-        // a user drag — prevents the feedback loop where our setCenter triggers
-        // regionDidChangeAnimated which triggers another mapMoved dispatch.
         guard !context.coordinator.isUserDragging else { return }
-
-        let current = mapView.centerCoordinate
-        let latDelta = abs(current.latitude  - centerCoordinate.latitude)
-        let lngDelta = abs(current.longitude - centerCoordinate.longitude)
-
-        // Only move if the difference is meaningful (> ~11m at equator)
-        if latDelta > 0.0001 || lngDelta > 0.0001 {
+        let c = mapView.centerCoordinate
+        if abs(c.latitude  - centerCoordinate.latitude)  > 0.0001 ||
+           abs(c.longitude - centerCoordinate.longitude) > 0.0001 {
             context.coordinator.isProgrammaticMove = true
             mapView.setCenter(centerCoordinate.clCoordinate, animated: true)
         }
     }
-
-    // MARK: Coordinator
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         let onRegionChanged: (Coordinate) -> Void
@@ -244,33 +205,24 @@ struct MapRepresentable: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-            // Detect user-initiated drag vs programmatic move
-            if let view = mapView.subviews.first,
-               view.gestureRecognizers?.contains(where: { $0.state == .began || $0.state == .changed }) == true {
+            if let v = mapView.subviews.first,
+               v.gestureRecognizers?.contains(where: {
+                   $0.state == .began || $0.state == .changed }) == true {
                 isUserDragging = true
             }
         }
 
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
-            defer {
-                isUserDragging = false
-                isProgrammaticMove = false
-            }
-            // Skip reporting back if this was our own programmatic setCenter call
+            defer { isUserDragging = false; isProgrammaticMove = false }
             guard !isProgrammaticMove else { return }
-
-            let center = mapView.centerCoordinate
-            onRegionChanged(Coordinate(latitude: center.latitude, longitude: center.longitude))
+            let c = mapView.centerCoordinate
+            onRegionChanged(Coordinate(latitude: c.latitude, longitude: c.longitude))
         }
     }
 }
 
 // MARK: - Location Manager
 
-/// Handles CLLocationManager lifecycle.
-/// Requests permission first, then requests a single location fix.
-/// On first launch the permission dialog appears; subsequent launches
-/// go straight to location request.
 @MainActor
 final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
@@ -282,49 +234,32 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
-    /// Call this once on view appear.
-    /// Requests authorization first; location is requested in the delegate
-    /// callback once permission is granted.
     func requestPermissionAndLocation() {
         switch manager.authorizationStatus {
-        case .notDetermined:
-            // Will trigger locationManagerDidChangeAuthorization when user responds
-            manager.requestWhenInUseAuthorization()
-        case .authorizedWhenInUse, .authorizedAlways:
-            manager.requestLocation()
-        default:
-            // Spec: "You do not need to handle the case where the user denies"
-            break
+        case .notDetermined:              manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse,
+             .authorizedAlways:          manager.requestLocation()
+        default:                         break
         }
     }
 
-    // Called when user responds to the permission dialog
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
             switch manager.authorizationStatus {
-            case .authorizedWhenInUse, .authorizedAlways:
-                manager.requestLocation()
-            default:
-                break
+            case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
+            default: break
             }
         }
     }
 
-    nonisolated func locationManager(
-        _ manager: CLLocationManager,
-        didUpdateLocations locations: [CLLocation]
-    ) {
+    nonisolated func locationManager(_ manager: CLLocationManager,
+                                     didUpdateLocations locations: [CLLocation]) {
         guard let loc = locations.first else { return }
-        let coord = Coordinate(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude)
-        Task { @MainActor [weak self] in
-            self?.onLocationReceived?(coord)
-        }
+        let coord = Coordinate(latitude: loc.coordinate.latitude,
+                               longitude: loc.coordinate.longitude)
+        Task { @MainActor [weak self] in self?.onLocationReceived?(coord) }
     }
 
-    nonisolated func locationManager(
-        _ manager: CLLocationManager,
-        didFailWithError error: Error
-    ) {
-        // Spec: no need to handle denial — silently keep default coordinate
-    }
+    nonisolated func locationManager(_ manager: CLLocationManager,
+                                     didFailWithError error: Error) {}
 }

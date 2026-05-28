@@ -8,18 +8,15 @@ struct BookingHistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-
-            // MARK: Header — total count + total price
             HStack(spacing: 0) {
                 summaryColumn(title: "Total Count", value: "\(store.state.totalCount)")
                 Divider().frame(height: 40)
                 summaryColumn(title: "Total Price", value: priceFormatted(store.state.totalPrice))
             }
-            .padding(.vertical, 20)
+            .padding(.vertical, 24)
 
             Divider()
 
-            // MARK: List
             if store.state.isLoading {
                 Spacer()
                 ProgressView()
@@ -27,27 +24,34 @@ struct BookingHistoryView: View {
             } else if store.state.bookings.isEmpty {
                 Spacer()
                 Text("No bookings this month")
+                    .font(DesignSystem.bodyFont())
                     .foregroundStyle(.secondary)
                 Spacer()
             } else {
-                List(store.state.bookings) { record in
-                    BookingHistoryRow(record: record)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            store.dispatch(.rowTapped(record))
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(store.state.bookings.enumerated()), id: \.element.id) { index, record in
+                            if index > 0 {
+                                Divider()
+                                    .padding(.horizontal, DesignSystem.screenHPad)
+                            }
+                            BookingHistoryRow(record: record)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    store.dispatch(.rowTapped(record))
+                                }
                         }
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                    }
                 }
-                .listStyle(.plain)
             }
         }
+        .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationChevronBack {
+            coordinator.pop()
+        }
         .onAppear {
-            // Always reload — user may arrive here multiple times
             store.dispatch(.appeared)
-
-            // Spec: row tap → navigate to Screen 1, prefill A+B, re-fetch AQI
             store.onRowTapped = { [weak coordinator] record in
                 coordinator?.mapStore.dispatch(.prefillFromHistory(record))
                 coordinator?.popToRoot()
@@ -63,20 +67,17 @@ struct BookingHistoryView: View {
         }
     }
 
-    // MARK: - Summary Column
-
     private func summaryColumn(title: String, value: String) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 12))
+                .font(.system(size: 14))
                 .foregroundStyle(.secondary)
             Text(value)
                 .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity)
     }
-
-    // MARK: - Helpers
 
     private func priceFormatted(_ price: Double) -> String {
         let formatter = NumberFormatter()
@@ -93,39 +94,26 @@ struct BookingHistoryRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            locationLine(label: "A", name: record.locationA.name, aqi: record.locationA.aqi)
-            locationLine(label: "B", name: record.locationB.name, aqi: record.locationB.aqi)
+            Text(record.locationA.name)
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(2)
+            Text(record.locationB.name)
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(2)
+            Text(priceFormatted(record.price))
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(DesignSystem.aqiLabelColor)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal, DesignSystem.screenHPad)
+        .padding(.vertical, DesignSystem.listRowSpacing)
     }
 
-    private func locationLine(label: String, name: String, aqi: Int) -> some View {
-        HStack(spacing: 10) {
-            // Slot label
-            Text(label)
-                .font(.system(size: 13, weight: .bold))
-                .frame(width: 16, alignment: .leading)
-
-            // Location name
-            Text(name)
-                .font(.system(size: 13))
-                .lineLimit(1)
-                .truncationMode(.tail)
-
-            Spacer()
-
-            // AQI value
-            HStack(spacing: 3) {
-                Text("aqi")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                Text("\(aqi)")
-                    .font(.system(size: 13, weight: .semibold))
-            }
-        }
+    private func priceFormatted(_ price: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: price)) ?? "\(Int(price))"
     }
 }

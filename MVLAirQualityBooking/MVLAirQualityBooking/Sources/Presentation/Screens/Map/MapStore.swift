@@ -12,7 +12,7 @@ struct MapState: Equatable {
     var locationA: LocationPin? = nil
     var locationB: LocationPin? = nil
     var isSettingLocation: Bool = false
-    var hasCachedLocations: Bool = false   // used to enable/disable empty label tap
+    var hasCachedLocations: Bool = false
     var error: String? = nil
 
     // MARK: Derived
@@ -53,6 +53,7 @@ enum MapAction {
     case prefillFromHistory(BookingRecord)
     /// Cache state refreshed
     case cachedLocationsUpdated(Bool)
+    case refreshCacheState
     case reset
     case clearError
 }
@@ -138,6 +139,10 @@ final class MapStore: ObservableObject {
             if slot == .a { state.locationA = pin } else { state.locationB = pin }
 
         case .prefillFromHistory(let record):
+            // Set both pins with the stored name as a placeholder address.
+            // AQI will be re-fetched live below.
+            // The address shown is the name from the booking record — this is correct
+            // per spec (the name was set by the user or from geocoding at booking time).
             state.locationA = LocationPin(
                 id: UUID(),
                 coordinate: record.locationA.coordinate,
@@ -150,16 +155,29 @@ final class MapStore: ObservableObject {
                 aqi: record.locationB.aqi,
                 address: record.locationB.name
             )
-            // Re-fetch live AQI — may have changed since history was recorded
+            // Re-fetch live AQI for location A — spec requirement
             scheduleAQIFetch(for: record.locationA.coordinate)
+            // Also re-geocode both to get fresh addresses
+            Task { [weak self] in
+                guard let self else { return }
+                await self.refetchAddresses(record: record)
+            }
 
         case .cachedLocationsUpdated(let hasAny):
             state.hasCachedLocations = hasAny
+
+        case .refreshCacheState:
+            Task { [weak self] in
+                guard let self else { return }
+                let count = await self.locationCache.allPins().count
+                self.dispatch(.cachedLocationsUpdated(count > 0))
+            }
 
         case .reset:
             debounceTask?.cancel()
             setLocationTask?.cancel()
             state = MapState()
+            dispatch(.refreshCacheState)
 
         case .clearError:
             state.error = nil
@@ -191,6 +209,25 @@ final class MapStore: ObservableObject {
             guard !Task.isCancelled else { return }
             // Silent fail — AQI badge shows "--", no error alert
             dispatch(.aqiFetched(nil))
+        }
+    }
+
+    /// Re-geocode both A and B coordinates from history to get fresh real addresses.
+    /// This replaces the stored mock names with actual location names.
+    private func refetchAddresses(record: BookingRecord) async {
+        async let addrA = try? geocodingRepository.reverseGeocode(coordinate: record.locationA.coordinate)
+        async let addrB = try? geocodingRepository.reverseGeocode(coordinate: record.locationB.coordinate)
+        let (resolvedA, resolvedB) = await (addrA, addrB)
+
+        if let addrA = resolvedA, var pinA = state.locationA {
+            pinA = LocationPin(id: pinA.id, coordinate: pinA.coordinate,
+                               aqi: pinA.aqi, address: addrA.administrativeName)
+            dispatch(.locationUpdated(pinA, .a))
+        }
+        if let addrB = resolvedB, var pinB = state.locationB {
+            pinB = LocationPin(id: pinB.id, coordinate: pinB.coordinate,
+                               aqi: pinB.aqi, address: addrB.administrativeName)
+            dispatch(.locationUpdated(pinB, .b))
         }
     }
 
