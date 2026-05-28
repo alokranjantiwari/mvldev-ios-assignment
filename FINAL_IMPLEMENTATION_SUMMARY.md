@@ -4,7 +4,7 @@
 > **Spec:** [Notion assignment](https://www.notion.so/mvlchain/MVL-iOS-Developer-Assignment-286d814b821b80c081f5f9d4af5791b6)  
 > **Status:** All 5 screens implemented end-to-end. Suitable for interview review.
 
-This document replaces `IMPLEMENTATION_PLAN.md` and `SCREENS_AUDIT.md` as the single source of truth.
+**Docs:** [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) — folder/file tree and layer diagram.
 
 ---
 
@@ -274,18 +274,9 @@ open MVLAirQualityBooking.xcworkspace
 
 ---
 
-## 11. Key Files Quick Reference
+## 11. Key Files
 
-| Concern | File |
-|---------|------|
-| Entry + DI mode | `MVLAirQualityBookingApp.swift`, `DI/AppContainer.swift` |
-| Navigation | `Presentation/Coordinator/AppCoordinator.swift`, `AppRoute.swift`, `RootView.swift` |
-| Map | `Presentation/Screens/Map/MapView.swift`, `MapStore.swift` |
-| Design tokens | `Presentation/DesignSystem.swift` |
-| Shared UI | `Presentation/DesignComponents.swift` |
-| Booking mock | `Infrastructure/Services/Booking/MockBookingService.swift` |
-| Caches | `Infrastructure/Cache/AQICache.swift`, `LocationCache.swift` |
-| Tuist | `Project.swift`, `Tuist/Package.swift` |
+See **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** for the full tree, screen→file table, and layer diagram.
 
 ---
 
