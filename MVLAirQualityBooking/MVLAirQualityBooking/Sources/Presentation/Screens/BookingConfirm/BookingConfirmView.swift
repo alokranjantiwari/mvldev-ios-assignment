@@ -21,12 +21,10 @@ struct BookingConfirmView: View {
         }
         .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationChevronBack {
-            coordinator.popToRoot()
-            Task { @MainActor in
-                coordinator.mapStore.dispatch(.reset)
-            }
+        .navigationBack {
+            coordinator.resetToMap()
         }
+        .navigationInteractivePopDisabled()
         .onAppear {
             store.dispatch(.appeared)
         }
@@ -36,8 +34,7 @@ struct BookingConfirmView: View {
         )) {
             Button("Retry") { store.dispatch(.retry) }
             Button("Cancel", role: .cancel) {
-                coordinator.popToRoot()
-                Task { @MainActor in coordinator.mapStore.dispatch(.reset) }
+                coordinator.resetToMap()
             }
         } message: {
             Text(store.state.error ?? "")

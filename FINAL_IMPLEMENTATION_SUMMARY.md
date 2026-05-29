@@ -46,7 +46,7 @@ MVLAirQualityBooking/Sources/
 └── Presentation/
     ├── Coordinator/                  AppCoordinator, AppRoute, RootView
     ├── DesignSystem.swift            Colors, spacing constants
-    ├── DesignComponents.swift        Shared buttons, rows, chevron back
+    ├── DesignComponents.swift        Shared buttons, rows, glass back
     └── Screens/{Map,LocationDetail,BookingConfirm,BookingHistory,CachedLocations}/
 ```
 
@@ -69,7 +69,7 @@ Views call `store.dispatch(...)` only; they do not mutate business state directl
 - `NavigationStack` + typed `AppRoute` enum
 - `AppCoordinator` owns `NavigationPath` and long-lived `MapStore` / `BookingHistoryStore`
 - Views: `coordinator.push`, `pop`, `popToRoot`, `resetToMap`
-- Shared back: `.navigationChevronBack { }` (chevron only, consistent across screens 2–5)
+- Shared back: `.navigationBack { }` (chevron + “Back” material pill); confirm screen disables edge-swipe pop
 
 ```mermaid
 flowchart TD
@@ -147,7 +147,8 @@ flowchart TD
 |-------------|------|
 | List session-cached pins (A, B, C…) | Yes |
 | Select → reset map, apply slot, re-fetch AQI | Yes |
-| Back → reset map | Yes — `resetToMap()` |
+| Back → pop (preserve map) | Yes — `pop()` |
+| Select cached location | Yes — applies slot + center; keeps other slot |
 
 ---
 
@@ -220,7 +221,7 @@ Address = top 2 `localityInfo.administrative` names sorted by `order` descending
 ## 7. Shared UI (`DesignSystem`, `DesignComponents`)
 
 - **Tokens:** `#FFC400` V button, label backgrounds, spacing (map bottom 168pt panel, 32pt field-to-button, etc.)
-- **Components:** `PrimaryVButton`, `AQIDetailRow`, `LocationSectionHeader`, `DetailLabelRow`, `NavigationChevronBackButton`
+- **Components:** `PrimaryVButton`, `AQIDetailRow`, `LocationSectionHeader`, `DetailLabelRow`, `NavigationBackButton`
 - **Map:** `MapRepresentable` (UIKit bridge) — required for center-fixed pin + drag callbacks
 
 ---
@@ -232,7 +233,10 @@ Address = top 2 `localityInfo.administrative` names sorted by `order` descending
 | Re-renders | State isolated per screen; map debounce limits AQI calls |
 | Retain cycles | `[weak self]` / `[weak coordinator]` in async callbacks |
 | Main thread | Stores `@MainActor`; network async/await |
+| Stale AQI / set-location | Generation counter + 3dp coordinate match before applying results |
+| Route store lifetime | `@StateObject` in `*RouteView` wrappers (not recreated on map updates) |
 | Duplicate API calls | Debounce + idempotent `appeared` on booking confirm |
+| Mock booking history | POST bookings prepended to GET list for same session |
 | Testability | Protocol-based services + `AppContainer(mode: .mock)` |
 | Tests | Placeholder unit test target only (not required for assignment) |
 

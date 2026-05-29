@@ -21,23 +21,39 @@ struct RootView: View {
 
         case .locationDetail(let pinID, let slot):
             if let pin = pin(for: pinID, slot: slot) {
-                let store = container.value.makeLocationDetailStore(pin: pin, slot: slot)
-                LocationDetailView(store: store)
+                LocationDetailRouteView(
+                    pin: pin,
+                    slot: slot,
+                    container: container.value
+                )
+            } else {
+                NavigationFallbackView(message: "This location is no longer on the map.") {
+                    coordinator.pop()
+                }
             }
 
         case .bookingConfirm:
             if let pinA = coordinator.mapStore.state.locationA,
                let pinB = coordinator.mapStore.state.locationB {
-                let store = container.value.makeBookingConfirmStore(pinA: pinA, pinB: pinB)
-                BookingConfirmView(store: store)
+                BookingConfirmRouteView(
+                    pinA: pinA,
+                    pinB: pinB,
+                    container: container.value
+                )
+            } else {
+                NavigationFallbackView(message: "Set locations A and B before booking.") {
+                    coordinator.pop()
+                }
             }
 
         case .bookingHistory:
             BookingHistoryView(store: coordinator.bookingHistoryStore)
 
         case .cachedLocations(let slot):
-            let store = container.value.makeCachedLocationsStore(slot: slot)
-            CachedLocationsView(store: store)
+            CachedLocationsRouteView(
+                slot: slot,
+                container: container.value
+            )
         }
     }
 

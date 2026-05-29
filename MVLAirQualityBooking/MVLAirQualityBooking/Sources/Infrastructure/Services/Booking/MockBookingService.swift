@@ -1,22 +1,27 @@
 import Foundation
 
 /// Mock booking service — simulates POST /books and GET /books.
-/// Business logic is identical to real mode; only the transport differs.
+/// Session bookings created via POST are prepended to the static sample list on GET.
 final class MockBookingService: BookingServiceProtocol, Sendable {
     nonisolated(unsafe) var shouldFail: Bool = false
+
+    private let sessionStore = MockBookingSessionStore()
 
     func createBooking(request: PostBooksRequest) async throws -> PostBooksResponse {
         try await Task.sleep(nanoseconds: 500_000_000) // 0.5s simulated latency
         if shouldFail {
             throw HTTPClientError.networkError(underlying: URLError(.notConnectedToInternet))
         }
-        // Echo back A and B with a fixed price + generated booking ID — matches assignment spec
-        return PostBooksResponse(
+        let response = PostBooksResponse(
             id: "BK-\(UUID().uuidString.prefix(8).uppercased())",
             a: request.a,
             b: request.b,
             price: 10000
         )
+        await sessionStore.append(
+            BookRecordDTO(a: response.a, b: response.b, price: response.price)
+        )
+        return response
     }
 
     func fetchBookings(year: Int, month: Int) async throws -> [BookRecordDTO] {
@@ -24,7 +29,22 @@ final class MockBookingService: BookingServiceProtocol, Sendable {
         if shouldFail {
             throw HTTPClientError.networkError(underlying: URLError(.notConnectedToInternet))
         }
-        return MockBookingData.records
+        let session = await sessionStore.all()
+        return session + MockBookingData.records
+    }
+}
+
+// MARK: - Session store
+
+private actor MockBookingSessionStore {
+    private var records: [BookRecordDTO] = []
+
+    func append(_ record: BookRecordDTO) {
+        records.insert(record, at: 0)
+    }
+
+    func all() -> [BookRecordDTO] {
+        records
     }
 }
 
@@ -34,19 +54,16 @@ final class MockBookingService: BookingServiceProtocol, Sendable {
 
 private enum MockBookingData {
     static let records: [BookRecordDTO] = [
-        // Record 1 — matches spec JSON structure (names in English for display)
         BookRecordDTO(
             a: BookLocationDTO(latitude: 36.564, longitude: 127.001, aqi: 30, name: "Seoul Location A"),
             b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 40, name: "Seoul Location B"),
             price: 10000
         ),
-        // Record 2
         BookRecordDTO(
             a: BookLocationDTO(latitude: 36.577, longitude: 127.033, aqi: 50, name: "Seoul Location C"),
             b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 60, name: "Seoul Location D"),
             price: 20000
         ),
-        // Record 3 — additional
         BookRecordDTO(
             a: BookLocationDTO(latitude: 37.564, longitude: 126.978, aqi: 75, name: "Seoul Location E"),
             b: BookLocationDTO(latitude: 37.551, longitude: 126.988, aqi: 88, name: "Seoul Location F"),

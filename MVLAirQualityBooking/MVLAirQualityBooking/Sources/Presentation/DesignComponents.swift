@@ -1,31 +1,69 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Navigation
 
-/// Chevron-only back control (matches system `<` without "Back" label / glass pill).
-struct NavigationChevronBackButton: View {
+/// Chevron + "Back" in a material pill (system-style glass back).
+struct NavigationBackButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: 4) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                Text("Back")
+                    .font(.system(size: 17))
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background {
+                Capsule()
+                    .fill(.thinMaterial)
+            }
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Back")
     }
 }
 
 extension View {
-    func navigationChevronBack(action: @escaping () -> Void) -> some View {
+    func navigationBack(action: @escaping () -> Void) -> some View {
         navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    NavigationChevronBackButton(action: action)
+                    NavigationBackButton(action: action)
                 }
             }
+    }
+
+    /// Disables edge-swipe back when a custom back action has side effects (e.g. map reset).
+    func navigationInteractivePopDisabled(_ disabled: Bool = true) -> some View {
+        background(NavigationInteractivePopDisabled(disabled: disabled))
+    }
+}
+
+/// Disables the navigation edge-swipe when a custom back action has side effects.
+private struct NavigationInteractivePopDisabled: UIViewControllerRepresentable {
+    let disabled: Bool
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        UIViewController()
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        DispatchQueue.main.async {
+            guard let nav = uiViewController.navigationController else { return }
+            nav.interactivePopGestureRecognizer?.isEnabled = !disabled
+        }
+    }
+
+    static func dismantleUIViewController(_ uiViewController: UIViewController, coordinator: ()) {
+        DispatchQueue.main.async {
+            uiViewController.navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
     }
 }
 
@@ -61,17 +99,7 @@ struct AQIDetailRow: View {
     let value: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("aqi")
-                .font(DesignSystem.titleFont())
-                .foregroundStyle(DesignSystem.aqiLabelColor)
-            Text("\(value)")
-                .font(DesignSystem.titleFont())
-                .foregroundStyle(DesignSystem.aqiValueColor)
-        }
-        .padding(.leading, DesignSystem.detailIndent)
-        .padding(.trailing, DesignSystem.screenHPad)
-        .padding(.bottom, 12)
+        LocationMetadataRow(label: "aqi", value: "\(value)")
     }
 }
 
@@ -80,12 +108,13 @@ struct LocationSectionHeader: View {
     let title: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: DesignSystem.headerTitleGap) {
             Text(slot)
-                .font(DesignSystem.titleFont())
+                .font(DesignSystem.locationHeaderFont())
                 .foregroundStyle(.black)
+                .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
             Text(title)
-                .font(.system(size: 16, weight: .semibold))
+                .font(DesignSystem.locationHeaderFont())
                 .foregroundStyle(.black)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -93,49 +122,29 @@ struct LocationSectionHeader: View {
         }
         .padding(.horizontal, DesignSystem.screenHPad)
         .padding(.top, DesignSystem.sectionTopPad)
-        .padding(.bottom, 8)
     }
 }
 
-struct DetailLabelRow: View {
+struct LocationMetadataRow: View {
     let label: String
     let value: String
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(label)
-                .font(DesignSystem.bodyFont())
+                .font(DesignSystem.metadataLabelFont())
                 .foregroundStyle(DesignSystem.aqiLabelColor)
+                .padding(.leading, DesignSystem.detailIndent)
+            Spacer(minLength: DesignSystem.metadataLabelValueGap)
             Text(value)
-                .font(.system(size: 14, weight: .medium))
+                .font(DesignSystem.metadataValueFont())
                 .foregroundStyle(.black)
+                .padding(.trailing, DesignSystem.screenHPad)
         }
-        .padding(.leading, DesignSystem.detailIndent)
-        .padding(.trailing, DesignSystem.screenHPad)
-        .padding(.bottom, 8)
     }
 }
 
 // MARK: - Screen 3 — booking summary location block (mockup-aligned)
-
-/// Leading-aligned label column + value column; metadata sits under location name.
-struct MetadataPairRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DesignSystem.metadataLabelValueGap) {
-            Text(label)
-                .font(DesignSystem.bodyFont())
-                .foregroundStyle(DesignSystem.aqiLabelColor)
-                .frame(width: DesignSystem.metadataLabelWidth, alignment: .leading)
-            Text(value)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(DesignSystem.aqiValueColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-}
 
 struct BookingSummaryLocationSection: View {
     let slot: String
@@ -144,25 +153,24 @@ struct BookingSummaryLocationSection: View {
     let nickname: String?
 
     var body: some View {
-        HStack(alignment: .top, spacing: DesignSystem.headerTitleGap) {
-            Text(slot)
-                .font(DesignSystem.titleFont())
-                .foregroundStyle(.black)
-                .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
-
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DesignSystem.locationDetailRowSpacing) {
+            HStack(alignment: .top, spacing: DesignSystem.headerTitleGap) {
+                Text(slot)
+                    .font(DesignSystem.locationHeaderFont())
+                    .foregroundStyle(.black)
+                    .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
                 Text(locationName)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(DesignSystem.locationHeaderFont())
                     .foregroundStyle(.black)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
 
-                VStack(alignment: .leading, spacing: 6) {
-                    MetadataPairRow(label: "aqi", value: "\(aqi)")
-                    if let nickname, !nickname.isEmpty {
-                        MetadataPairRow(label: "nickname", value: nickname)
-                    }
-                }
+            LocationMetadataRow(label: "aqi", value: "\(aqi)")
+
+            if let nickname, !nickname.isEmpty {
+                LocationMetadataRow(label: "nickname", value: nickname)
             }
         }
         .padding(.horizontal, DesignSystem.screenHPad)
@@ -189,11 +197,11 @@ struct BookingHistoryPairRow: View {
     private func pairLine(slot: String, name: String) -> some View {
         HStack(alignment: .center, spacing: DesignSystem.headerTitleGap) {
             Text(slot)
-                .font(DesignSystem.titleFont(14))
+                .font(DesignSystem.historyListFont())
                 .foregroundStyle(.black)
                 .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
             Text(name)
-                .font(.system(size: 14, weight: .semibold))
+                .font(DesignSystem.historyListFont())
                 .foregroundStyle(.black)
                 .lineLimit(1)
                 .truncationMode(.tail)

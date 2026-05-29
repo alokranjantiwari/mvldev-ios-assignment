@@ -29,7 +29,7 @@ final class AppCoordinator: ObservableObject {
         path = NavigationPath()
     }
 
-    /// Called when user taps Back on Screen 3 — resets map to initial state
+    /// Pops to map and clears map state (Screen 3 back per spec).
     func resetToMap() {
         mapStore.dispatch(.reset)
         popToRoot()

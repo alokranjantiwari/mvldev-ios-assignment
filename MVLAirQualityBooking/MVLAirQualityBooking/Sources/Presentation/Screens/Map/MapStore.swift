@@ -45,6 +45,8 @@ enum MapAction {
     case setLocationTapped
     case locationFetched(LocationPin, LocationSlot)
     case locationFetchFailed(String)
+    /// Set-location request abandoned (map moved before fetch completed).
+    case setLocationDiscarded
     case labelTapped(LocationSlot)
     case bookTapped
     /// Returned from Screen 2 with updated pin (nickname)
@@ -70,6 +72,8 @@ final class MapStore: ObservableObject {
 
     private var debounceTask: Task<Void, Never>?
     private var setLocationTask: Task<Void, Never>?
+    /// Bumped on each debounced AQI request — stale responses are ignored.
+    private var aqiFetchGeneration: UInt = 0
 
     init(
         aqiRepository: AQIRepositoryProtocol,
@@ -132,6 +136,9 @@ final class MapStore: ObservableObject {
             state.isSettingLocation = false
             state.error = msg
 
+        case .setLocationDiscarded:
+            state.isSettingLocation = false
+
         case .labelTapped, .bookTapped:
             break // Navigation handled in MapView
 
@@ -139,10 +146,9 @@ final class MapStore: ObservableObject {
             if slot == .a { state.locationA = pin } else { state.locationB = pin }
 
         case .prefillFromHistory(let record):
+            state.centerCoordinate = record.locationA.coordinate
             // Set both pins with the stored name as a placeholder address.
             // AQI will be re-fetched live below.
-            // The address shown is the name from the booking record — this is correct
-            // per spec (the name was set by the user or from geocoding at booking time).
             state.locationA = LocationPin(
                 id: UUID(),
                 coordinate: record.locationA.coordinate,
@@ -176,6 +182,7 @@ final class MapStore: ObservableObject {
         case .reset:
             debounceTask?.cancel()
             setLocationTask?.cancel()
+            aqiFetchGeneration &+= 1
             state = MapState()
             dispatch(.refreshCacheState)
 
@@ -189,25 +196,33 @@ final class MapStore: ObservableObject {
     /// Debounce AQI fetch: cancels previous task, waits 500ms, then fires.
     private func scheduleAQIFetch(for coordinate: Coordinate) {
         debounceTask?.cancel()
-        state.isLoadingAQI = false
+        aqiFetchGeneration &+= 1
+        let generation = aqiFetchGeneration
+        state.isLoadingAQI = true
         debounceTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(nanoseconds: 500_000_000) // 500ms debounce
             guard !Task.isCancelled else { return }
-            await self.fetchAQI(for: coordinate)
+            await self.fetchAQI(for: coordinate, generation: generation)
         }
     }
 
-    private func fetchAQI(for coordinate: Coordinate) async {
+    private func fetchAQI(for coordinate: Coordinate, generation: UInt) async {
         guard !Task.isCancelled else { return }
+        guard generation == aqiFetchGeneration else { return }
+        guard state.centerCoordinate.matchesCacheKey(coordinate) else { return }
+
         state.isLoadingAQI = true
         do {
             let aqi = try await aqiRepository.fetchAQI(coordinate: coordinate)
             guard !Task.isCancelled else { return }
+            guard generation == aqiFetchGeneration else { return }
+            guard state.centerCoordinate.matchesCacheKey(coordinate) else { return }
             dispatch(.aqiFetched(aqi))
         } catch {
             guard !Task.isCancelled else { return }
-            // Silent fail — AQI badge shows "--", no error alert
+            guard generation == aqiFetchGeneration else { return }
+            guard state.centerCoordinate.matchesCacheKey(coordinate) else { return }
             dispatch(.aqiFetched(nil))
         }
     }
@@ -239,10 +254,18 @@ final class MapStore: ObservableObject {
             async let addrResult = geocodingRepository.reverseGeocode(coordinate: coordinate)
             let (aqi, address) = try await (aqiResult, addrResult)
             guard !Task.isCancelled else { return }
+            guard state.centerCoordinate.matchesCacheKey(coordinate) else {
+                dispatch(.setLocationDiscarded)
+                return
+            }
+            guard let aqi else {
+                dispatch(.locationFetchFailed("AQI unavailable for this location"))
+                return
+            }
             let pin = LocationPin(
                 id: UUID(),
                 coordinate: coordinate,
-                aqi: aqi ?? 0,
+                aqi: aqi,
                 address: address.administrativeName
             )
             dispatch(.locationFetched(pin, slot))

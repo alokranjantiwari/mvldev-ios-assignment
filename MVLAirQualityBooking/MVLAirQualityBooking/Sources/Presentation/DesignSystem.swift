@@ -10,9 +10,39 @@ enum DesignSystem {
     static let navBarBg      = Color.white
     static let bottomBg      = Color.white
     static let fieldBorder   = Color(hex: "#D1D5DB")
+    static let headerDeviderColor   = Color(hex: "#E8EBED")
+    static let historySummaryLabelColor = Color(hex: "#7C7E80")
+
+    /// Screen 4 summary header spacing (scrolls with list).
+    static let historyHeaderTopPadding: CGFloat = 8
+    static let historyHeaderBottomPadding: CGFloat = 20
+    /// Inset on the left column so “Total Count” clears the glass Back button.
+    static let historyHeaderLeadingClearance: CGFloat = 52
+    static let historyHeaderTrailingPadding: CGFloat = 16
+    static let historyHeaderDividerHeight: CGFloat = 8
+    static let historySummaryLabelValueSpacing: CGFloat = 8
 
     static func titleFont(_ size: CGFloat = 20) -> Font {
-        .custom("Pretendard-Bold", size: size)
+        .system(size: size, weight: .bold)
+    }
+
+    static func historyListFont() -> Font {
+        .system(size: 18, weight: .bold)
+    }
+
+    /// Screen 2/3 — slot letter + location name.
+    static func locationHeaderFont() -> Font {
+        .system(size: 24, weight: .bold)
+    }
+
+    /// Screen 2/3 — aqi / nickname labels.
+    static func metadataLabelFont() -> Font {
+        .system(size: 18, weight: .bold)
+    }
+
+    /// Screen 2/3 — aqi / nickname values.
+    static func metadataValueFont() -> Font {
+        .system(size: 18, weight: .bold)
     }
 
     static func bodyFont(_ size: CGFloat = 14) -> Font {
@@ -38,8 +68,9 @@ enum DesignSystem {
     static let detailIndent: CGFloat        = 32
     static let slotLetterWidth: CGFloat     = 20
     static let headerTitleGap: CGFloat      = 12
-    static let metadataLabelWidth: CGFloat  = 72   // "aqi" / "nickname" column — leading-aligned
-    static let metadataLabelValueGap: CGFloat = 24 // horizontal gap label → value
+    /// Vertical gap between location name, aqi, and nickname rows.
+    static let locationDetailRowSpacing: CGFloat = 12
+    static let metadataLabelValueGap: CGFloat = 24
     static let historyPairCellHeight: CGFloat = 96
     static let historyHeaderListGap: CGFloat  = 8
     static let bottomVHeight: CGFloat       = 56

@@ -32,8 +32,7 @@ actor AQIRepository: AQIRepositoryProtocol {
     // MARK: - Private
     
     private func cacheKey(for coordinate: Coordinate) -> String {
-        let lat = (coordinate.latitude  * 1000).rounded() / 1000
-        let lng = (coordinate.longitude * 1000).rounded() / 1000
-        return "\(lat),\(lng)"
+        let rounded = coordinate.roundedToThreeDecimals()
+        return "\(rounded.latitude),\(rounded.longitude)"
     }
 }

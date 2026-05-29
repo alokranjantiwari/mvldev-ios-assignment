@@ -7,49 +7,46 @@ struct BookingHistoryView: View {
     @EnvironmentObject var coordinator: AppCoordinator
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                summaryColumn(title: "Total Count", value: "\(store.state.totalCount)")
-                summaryColumn(title: "Total Price", value: priceFormatted(store.state.totalPrice))
-            }
-            .padding(.vertical, 24)
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                historySummaryHeader
 
-            Divider()
+                Rectangle()
+                    .fill(DesignSystem.headerDeviderColor)
+                    .frame(height: DesignSystem.historyHeaderDividerHeight)
 
-            if store.state.isLoading {
-                Spacer()
-                ProgressView()
-                Spacer()
-            } else if store.state.bookings.isEmpty {
-                Spacer()
-                Text("No bookings this month")
-                    .font(DesignSystem.bodyFont())
-                    .foregroundStyle(.secondary)
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(store.state.bookings.enumerated()), id: \.element.id) { index, record in
-                            if index > 0 {
-                                Divider()
-                            }
-                            BookingHistoryPairRow(
-                                locationAName: record.locationA.name,
-                                locationBName: record.locationB.name
-                            )
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                store.dispatch(.rowTapped(record))
-                            }
+                if store.state.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 48)
+                } else if store.state.bookings.isEmpty {
+                    Text("No bookings this month")
+                        .font(DesignSystem.bodyFont())
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 48)
+                } else {
+                    ForEach(Array(store.state.bookings.enumerated()), id: \.element.id) { index, record in
+                        if index > 0 {
+                            Divider()
+                        }
+                        BookingHistoryPairRow(
+                            locationAName: record.locationA.name,
+                            locationBName: record.locationB.name
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            store.dispatch(.rowTapped(record))
                         }
                     }
-                    .padding(.top, DesignSystem.historyHeaderListGap)
                 }
             }
         }
         .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationChevronBack {
+        .toolbarBackground(Color.white, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .navigationBack {
             coordinator.pop()
         }
         .onAppear {
@@ -69,13 +66,27 @@ struct BookingHistoryView: View {
         }
     }
 
+    /// Summary block — scrolls with list; inset so "Total Count" clears the Back button.
+    private var historySummaryHeader: some View {
+        HStack(spacing: 0) {
+            summaryColumn(title: "Total Count", value: "\(store.state.totalCount)")
+                .padding(.leading, DesignSystem.historyHeaderLeadingClearance)
+            summaryColumn(title: "Total Price", value: priceFormatted(store.state.totalPrice))
+        }
+        .padding(.trailing, DesignSystem.historyHeaderTrailingPadding)
+        .padding(.top, DesignSystem.historyHeaderTopPadding)
+        .padding(.bottom, DesignSystem.historyHeaderBottomPadding)
+        .frame(maxWidth: .infinity)
+        .background(Color.white)
+    }
+
     private func summaryColumn(title: String, value: String) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: DesignSystem.historySummaryLabelValueSpacing) {
             Text(title)
-                .font(.system(size: 14))
-                .foregroundStyle(DesignSystem.aqiLabelColor)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(DesignSystem.historySummaryLabelColor)
             Text(value)
-                .font(.system(size: 28, weight: .bold))
+                .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity)

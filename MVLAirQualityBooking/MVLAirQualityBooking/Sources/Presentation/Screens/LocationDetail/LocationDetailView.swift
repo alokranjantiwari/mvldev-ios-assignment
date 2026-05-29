@@ -8,16 +8,21 @@ struct LocationDetailView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LocationSectionHeader(
-                slot: store.state.slot.rawValue,
-                title: store.state.pin.address
-            )
+            VStack(alignment: .leading, spacing: DesignSystem.locationDetailRowSpacing) {
+                LocationSectionHeader(
+                    slot: store.state.slot.rawValue,
+                    title: store.state.pin.address
+                )
 
-            AQIDetailRow(value: store.state.pin.aqi)
+                AQIDetailRow(value: store.state.pin.aqi)
+
+                if let nickname = store.state.pin.nickname, !nickname.isEmpty {
+                    LocationMetadataRow(label: "nickname", value: nickname)
+                }
+            }
 
             Spacer(minLength: 0)
 
-            // Bottom stack: nickname field 32pt above V button (mockup)
             VStack(alignment: .leading, spacing: DesignSystem.fieldToButtonSpacing) {
                 nicknameField
                 PrimaryVButton(title: "V") {
@@ -30,7 +35,7 @@ struct LocationDetailView: View {
         }
         .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationChevronBack {
+        .navigationBack {
             coordinator.pop()
         }
         .onAppear {

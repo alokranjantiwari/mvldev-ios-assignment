@@ -9,7 +9,7 @@ final class RealGeocodingService: GeocodingServiceProtocol, Sendable {
 
     init(
         httpClient: HTTPClientProtocol = AlamofireHTTPClient(),
-        baseURL: URL = URL(string: "https://api-bdc.io/data/reverse-geocode-client")!
+        baseURL: URL = AppConfig.bigDataCloudBaseURL
     ) {
         self.httpClient = httpClient
         self.baseURL = baseURL

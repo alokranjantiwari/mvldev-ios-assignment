@@ -42,14 +42,13 @@ struct CachedLocationsView: View {
         }
         .background(Color.white)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationChevronBack {
-            coordinator.resetToMap()
+        .navigationBack {
+            coordinator.pop()
         }
         .onAppear {
             store.dispatch(.appeared)
             store.onSelected = { [weak coordinator] pin, slot in
                 guard let coordinator else { return }
-                coordinator.mapStore.dispatch(.reset)
                 coordinator.mapStore.dispatch(.locationUpdated(pin, slot))
                 coordinator.mapStore.dispatch(.mapMoved(pin.coordinate))
                 coordinator.popToRoot()

@@ -58,8 +58,7 @@ actor LocationCache {
 
     /// Round lat/lng to 3 decimal places for equality check.
     func key(for coordinate: Coordinate) -> String {
-        let lat = (coordinate.latitude  * 1000).rounded() / 1000
-        let lng = (coordinate.longitude * 1000).rounded() / 1000
-        return "\(lat),\(lng)"
+        let rounded = coordinate.roundedToThreeDecimals()
+        return "\(rounded.latitude),\(rounded.longitude)"
     }
 }
