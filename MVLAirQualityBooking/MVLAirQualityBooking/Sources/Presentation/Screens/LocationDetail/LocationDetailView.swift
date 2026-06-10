@@ -33,11 +33,8 @@ struct LocationDetailView: View {
             .padding(.horizontal, DesignSystem.screenHPad)
             .padding(.bottom, DesignSystem.bottomVPad)
         }
-        .background(Color.white)
+        .background(DesignSystem.screenBg)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBack {
-            coordinator.pop()
-        }
         .onAppear {
             store.onConfirm = { [weak coordinator] pin, slot in
                 coordinator?.mapStore.dispatch(.locationUpdated(pin, slot))
@@ -46,16 +43,16 @@ struct LocationDetailView: View {
     }
 
     private var nicknameField: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DesignSystem.fieldErrorSpacing) {
             TextField("nickname", text: Binding(
                 get: { store.state.nickname },
                 set: { store.dispatch(.nicknameChanged($0)) }
             ))
-            .font(.system(size: 16))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
+            .font(DesignSystem.bodyFont(16))
+            .padding(.horizontal, DesignSystem.fieldPad)
+            .padding(.vertical, DesignSystem.fieldPad)
             .overlay(
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: DesignSystem.fieldCornerRadius)
                     .stroke(DesignSystem.fieldBorder, lineWidth: 1)
             )
             .submitLabel(.done)

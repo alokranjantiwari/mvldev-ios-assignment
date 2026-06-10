@@ -9,9 +9,11 @@ enum DesignSystem {
     static let aqiValueColor = Color.black
     static let navBarBg      = Color.white
     static let bottomBg      = Color.white
+    static let screenBg      = Color.white
     static let fieldBorder   = Color(hex: "#D1D5DB")
     static let headerDeviderColor   = Color(hex: "#E8EBED")
     static let historySummaryLabelColor = Color(hex: "#7C7E80")
+    static let secondaryLabel = Color(.secondaryLabel)
 
     /// Screen 4 summary header spacing (scrolls with list).
     static let historyHeaderTopPadding: CGFloat = 8
@@ -30,6 +32,16 @@ enum DesignSystem {
         .system(size: 18, weight: .bold)
     }
 
+    /// Screen 4 — "Total Count" / "Total Price" labels.
+    static func historySummaryLabelFont() -> Font {
+        .system(size: 18, weight: .bold)
+    }
+
+    /// Screen 4 — total count / price values.
+    static func historySummaryValueFont() -> Font {
+        .system(size: 24, weight: .bold)
+    }
+
     /// Screen 2/3 — slot letter + location name.
     static func locationHeaderFont() -> Font {
         .system(size: 24, weight: .bold)
@@ -37,7 +49,7 @@ enum DesignSystem {
 
     /// Screen 2/3 — aqi / nickname labels.
     static func metadataLabelFont() -> Font {
-        .system(size: 18, weight: .bold)
+        .system(size: 16, weight: .bold)
     }
 
     /// Screen 2/3 — aqi / nickname values.
@@ -47,6 +59,15 @@ enum DesignSystem {
 
     static func bodyFont(_ size: CGFloat = 14) -> Font {
         .system(size: size, weight: .regular)
+    }
+
+    /// Back button chevron + label.
+    static func backButtonFont() -> Font {
+        .system(size: 17, weight: .semibold)
+    }
+
+    static func backButtonLabelFont() -> Font {
+        .system(size: 17)
     }
 
     static let aqiBarH: CGFloat           = 60
@@ -71,6 +92,8 @@ enum DesignSystem {
     /// Vertical gap between location name, aqi, and nickname rows.
     static let locationDetailRowSpacing: CGFloat = 12
     static let metadataLabelValueGap: CGFloat = 24
+    /// Fixed column width for aqi/nickname labels so value sits close, not pushed to screen edge.
+    static let metadataLabelWidth: CGFloat = 110
     static let historyPairCellHeight: CGFloat = 96
     static let historyHeaderListGap: CGFloat  = 8
     static let bottomVHeight: CGFloat       = 56
@@ -78,6 +101,43 @@ enum DesignSystem {
     static let fieldToButtonSpacing: CGFloat = 32  // nickname field → V button (Screen 2)
     static let priceToButtonSpacing: CGFloat = 16  // price row → V button (Screen 3)
     static let listRowSpacing: CGFloat      = 16
+
+    // Corner radii
+    static let cornerRadius: CGFloat        = 8   // buttons, label cards, AQI pill
+    static let fieldCornerRadius: CGFloat   = 4   // text field border
+
+    // Back button (DesignComponents)
+    static let backButtonIconSpacing: CGFloat = 4
+    static let backButtonHPad: CGFloat      = 12
+    static let backButtonVPad: CGFloat      = 7
+
+    // Map — AQI floating pill
+    static let aqiPillHPad: CGFloat         = 10
+    static let aqiPillVPad: CGFloat         = 6
+    static let aqiPillTopPad: CGFloat       = 12
+    static let aqiSpacing: CGFloat          = 6   // between "aqi" text and value
+    static let aqiSpinnerSize: CGFloat      = 24
+    static let aqiSpinnerScale: CGFloat     = 0.75
+
+    // Map — bottom A/B label cards
+    static let mapLabelLetterSpacing: CGFloat = 10  // spacing between letter and name
+    static let mapLabelHInnerPad: CGFloat   = 12    // horizontal inner padding of label card
+    static let mapLabelToButtonGap: CGFloat = 8     // gap between labels VStack and V button
+
+    // Text field (Screen 2)
+    static let fieldPad: CGFloat            = 14    // horizontal + vertical inner padding
+    static let fieldErrorSpacing: CGFloat   = 4     // gap between field and error text
+
+    // Section block (Screen 3 A/B sections)
+    static let sectionVPad: CGFloat         = 16
+
+    // Empty / loading states
+    static let emptyStateVPad: CGFloat      = 48
+
+    // Error state (Screen 3 booking error)
+    static let errorIconSize: CGFloat       = 40
+    static let errorStateSpacing: CGFloat   = 20
+    static let errorTextHPad: CGFloat       = 32
 }
 
 // MARK: - Color hex helper

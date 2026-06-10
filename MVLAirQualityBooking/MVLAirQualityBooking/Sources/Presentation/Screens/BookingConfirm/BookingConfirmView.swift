@@ -19,7 +19,7 @@ struct BookingConfirmView: View {
                 errorContent
             }
         }
-        .background(Color.white)
+        .background(DesignSystem.screenBg)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBack {
             coordinator.resetToMap()
@@ -69,7 +69,7 @@ struct BookingConfirmView: View {
                         .foregroundStyle(DesignSystem.aqiLabelColor)
                     Spacer()
                     Text(priceFormatted(record.price))
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(DesignSystem.metadataValueFont())
                         .foregroundStyle(.black)
                 }
 
@@ -83,18 +83,18 @@ struct BookingConfirmView: View {
     }
 
     private var errorContent: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: DesignSystem.errorStateSpacing) {
             Spacer()
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 40))
-                .foregroundStyle(.secondary)
+                .font(.system(size: DesignSystem.errorIconSize))
+                .foregroundStyle(DesignSystem.secondaryLabel)
             Text("Booking failed")
                 .font(.headline)
             Text(store.state.error ?? "")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(DesignSystem.secondaryLabel)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                .padding(.horizontal, DesignSystem.errorTextHPad)
             PrimaryVButton(title: "Retry") {
                 store.dispatch(.retry)
             }

@@ -18,13 +18,13 @@ struct BookingHistoryView: View {
                 if store.state.isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 48)
+                        .padding(.vertical, DesignSystem.emptyStateVPad)
                 } else if store.state.bookings.isEmpty {
                     Text("No bookings this month")
                         .font(DesignSystem.bodyFont())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(DesignSystem.secondaryLabel)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 48)
+                        .padding(.vertical, DesignSystem.emptyStateVPad)
                 } else {
                     ForEach(Array(store.state.bookings.enumerated()), id: \.element.id) { index, record in
                         if index > 0 {
@@ -42,13 +42,10 @@ struct BookingHistoryView: View {
                 }
             }
         }
-        .background(Color.white)
+        .background(DesignSystem.screenBg)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Color.white, for: .navigationBar)
+        .toolbarBackground(DesignSystem.screenBg, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .navigationBack {
-            coordinator.pop()
-        }
         .onAppear {
             store.dispatch(.appeared)
             store.onRowTapped = { [weak coordinator] record in
@@ -66,27 +63,25 @@ struct BookingHistoryView: View {
         }
     }
 
-    /// Summary block — scrolls with list; inset so "Total Count" clears the Back button.
     private var historySummaryHeader: some View {
         HStack(spacing: 0) {
             summaryColumn(title: "Total Count", value: "\(store.state.totalCount)")
-                .padding(.leading, DesignSystem.historyHeaderLeadingClearance)
             summaryColumn(title: "Total Price", value: priceFormatted(store.state.totalPrice))
         }
-        .padding(.trailing, DesignSystem.historyHeaderTrailingPadding)
+        .padding(.horizontal, DesignSystem.screenHPad)
         .padding(.top, DesignSystem.historyHeaderTopPadding)
         .padding(.bottom, DesignSystem.historyHeaderBottomPadding)
         .frame(maxWidth: .infinity)
-        .background(Color.white)
+        .background(DesignSystem.screenBg)
     }
 
     private func summaryColumn(title: String, value: String) -> some View {
         VStack(spacing: DesignSystem.historySummaryLabelValueSpacing) {
             Text(title)
-                .font(.system(size: 18, weight: .bold))
+                .font(DesignSystem.historySummaryLabelFont())
                 .foregroundStyle(DesignSystem.historySummaryLabelColor)
             Text(value)
-                .font(.system(size: 24, weight: .bold))
+                .font(DesignSystem.historySummaryValueFont())
                 .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity)

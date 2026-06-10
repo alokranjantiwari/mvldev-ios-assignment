@@ -9,15 +9,15 @@ struct NavigationBackButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: DesignSystem.backButtonIconSpacing) {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(DesignSystem.backButtonFont())
                 Text("Back")
-                    .font(.system(size: 17))
+                    .font(DesignSystem.backButtonLabelFont())
             }
             .foregroundStyle(.primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
+            .padding(.horizontal, DesignSystem.backButtonHPad)
+            .padding(.vertical, DesignSystem.backButtonVPad)
             .background {
                 Capsule()
                     .fill(.thinMaterial)
@@ -77,7 +77,7 @@ struct PrimaryVButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: DesignSystem.cornerRadius)
                     .fill(DesignSystem.yellow)
                 if isLoading {
                     ProgressView().tint(.black)
@@ -130,17 +130,18 @@ struct LocationMetadataRow: View {
     let value: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: DesignSystem.metadataLabelValueGap) {
             Text(label)
                 .font(DesignSystem.metadataLabelFont())
                 .foregroundStyle(DesignSystem.aqiLabelColor)
-                .padding(.leading, DesignSystem.detailIndent)
-            Spacer(minLength: DesignSystem.metadataLabelValueGap)
+                .frame(width: DesignSystem.metadataLabelWidth, alignment: .leading)
             Text(value)
                 .font(DesignSystem.metadataValueFont())
                 .foregroundStyle(.black)
-                .padding(.trailing, DesignSystem.screenHPad)
+            Spacer(minLength: 0)
         }
+        .padding(.leading, DesignSystem.detailIndent)
+        .padding(.trailing, DesignSystem.screenHPad)
     }
 }
 
@@ -174,7 +175,7 @@ struct BookingSummaryLocationSection: View {
             }
         }
         .padding(.horizontal, DesignSystem.screenHPad)
-        .padding(.vertical, 16)
+        .padding(.vertical, DesignSystem.sectionVPad)
     }
 }
 

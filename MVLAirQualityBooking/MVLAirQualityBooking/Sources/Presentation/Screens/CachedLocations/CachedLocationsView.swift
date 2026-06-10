@@ -18,33 +18,36 @@ struct CachedLocationsView: View {
                 )
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: DesignSystem.listRowSpacing) {
+                    LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(store.state.locations.enumerated()), id: \.element.id) { index, pin in
-                            HStack(spacing: 12) {
+                            if index > 0 {
+                                Divider()
+                            }
+                            HStack(spacing: DesignSystem.headerTitleGap) {
                                 Text(index < rowLabels.count ? rowLabels[index] : "\(index + 1)")
-                                    .font(DesignSystem.titleFont())
-                                    .frame(width: 24, alignment: .leading)
+                                    .font(DesignSystem.historyListFont())
+                                    .foregroundStyle(.black)
+                                    .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
                                 Text(pin.displayName)
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .lineLimit(2)
+                                    .font(DesignSystem.historyListFont())
+                                    .foregroundStyle(.black)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
                                 Spacer(minLength: 0)
                             }
+                            .frame(height: DesignSystem.historyPairCellHeight / 2)
+                            .padding(.horizontal, DesignSystem.screenHPad)
                             .contentShape(Rectangle())
                             .onTapGesture {
                                 store.dispatch(.locationSelected(pin))
                             }
                         }
                     }
-                    .padding(.horizontal, DesignSystem.screenHPad)
-                    .padding(.top, DesignSystem.sectionTopPad)
                 }
             }
         }
-        .background(Color.white)
+        .background(DesignSystem.screenBg)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBack {
-            coordinator.pop()
-        }
         .onAppear {
             store.dispatch(.appeared)
             store.onSelected = { [weak coordinator] pin, slot in

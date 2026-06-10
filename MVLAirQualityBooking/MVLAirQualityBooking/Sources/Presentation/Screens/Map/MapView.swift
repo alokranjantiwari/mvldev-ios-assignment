@@ -52,27 +52,31 @@ struct MapView: View {
     private var aqiBar: some View {
         HStack {
             Spacer()
-            HStack(alignment: .center, spacing: 6) {
+            HStack(alignment: .center, spacing: DesignSystem.aqiSpacing) {
                 Text("aqi")
                     .font(DesignSystem.titleFont())
                     .foregroundStyle(DesignSystem.aqiLabelColor)
 
                 if store.state.isLoadingAQI {
                     ProgressView()
-                        .scaleEffect(0.75)
+                        .scaleEffect(DesignSystem.aqiSpinnerScale)
                         .tint(DesignSystem.aqiValueColor)
-                        .frame(width: 24, height: 24)
+                        .frame(width: DesignSystem.aqiSpinnerSize,
+                               height: DesignSystem.aqiSpinnerSize)
                 } else {
                     Text(store.state.currentAQI.map { "\($0)" } ?? "--")
                         .font(DesignSystem.titleFont())
                         .foregroundStyle(DesignSystem.aqiValueColor)
                 }
             }
-            .padding(.trailing, 16)
+            .padding(.horizontal, DesignSystem.aqiPillHPad)
+            .padding(.vertical, DesignSystem.aqiPillVPad)
+            .background(.ultraThinMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: DesignSystem.cornerRadius))
+            .padding(.trailing, DesignSystem.labelHPad)
+            .padding(.top, DesignSystem.aqiPillTopPad)
         }
-        .frame(height: DesignSystem.aqiBarH)
         .frame(maxWidth: .infinity)
-        .background(DesignSystem.navBarBg)
     }
 
     /// White panel pinned to the bottom edge; background fills through the home-indicator area.
@@ -94,7 +98,7 @@ struct MapView: View {
                     .frame(height: DesignSystem.labelH)
             }
             .padding(.leading, DesignSystem.labelHPad)
-            .padding(.trailing, 8)
+            .padding(.trailing, DesignSystem.mapLabelToButtonGap)
             .padding(.top, DesignSystem.labelTopPad)
             .padding(.bottom, DesignSystem.labelBottomPad)
 
@@ -115,11 +119,11 @@ struct MapView: View {
                 coordinator.push(.cachedLocations(slot: slot))
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: DesignSystem.mapLabelLetterSpacing) {
                 Text(slot.rawValue)
                     .font(DesignSystem.titleFont())
                     .foregroundStyle(.black)
-                    .frame(width: 20, alignment: .leading)
+                    .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)
 
                 Text(pin?.displayName ?? "")
                     .font(DesignSystem.bodyFont())
@@ -130,9 +134,9 @@ struct MapView: View {
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, DesignSystem.mapLabelHInnerPad)
             .background(DesignSystem.labelBg)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: DesignSystem.cornerRadius))
         }
         .buttonStyle(.plain)
     }
@@ -140,7 +144,7 @@ struct MapView: View {
     private var vButton: some View {
         Button { handleVButton() } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: DesignSystem.cornerRadius)
                     .fill(DesignSystem.yellow)
                 if store.state.isSettingLocation {
                     ProgressView().tint(.black)
