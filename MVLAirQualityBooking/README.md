@@ -40,5 +40,3 @@ open MVLAirQualityBooking.xcworkspace
 ```
 
 Copy `Configurations/Secrets.xcconfig.template` → `Configurations/Secrets.xcconfig` and set `WAQI_API_TOKEN`.
-
-See also [../SUBMISSION.md](../SUBMISSION.md) at the repo root.
