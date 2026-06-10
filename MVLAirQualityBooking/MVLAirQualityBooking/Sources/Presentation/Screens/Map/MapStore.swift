@@ -161,12 +161,13 @@ final class MapStore: ObservableObject {
                 aqi: record.locationB.aqi,
                 address: record.locationB.name
             )
-            // Re-fetch live AQI for location A — spec requirement
+            // Re-fetch live AQI for the center badge (A's position)
             scheduleAQIFetch(for: record.locationA.coordinate)
-            // Also re-geocode both to get fresh addresses
+            // Re-geocode both addresses and re-fetch both pin AQIs — spec requirement
             Task { [weak self] in
                 guard let self else { return }
                 await self.refetchAddresses(record: record)
+                await self.refetchPinAQIs(record: record)
             }
 
         case .cachedLocationsUpdated(let hasAny):
@@ -243,6 +244,28 @@ final class MapStore: ObservableObject {
             pinB = LocationPin(id: pinB.id, coordinate: pinB.coordinate,
                                aqi: pinB.aqi, address: addrB.administrativeName)
             dispatch(.locationUpdated(pinB, .b))
+        }
+    }
+
+    /// Re-fetches live AQI for both history pins and updates their stored values.
+    private func refetchPinAQIs(record: BookingRecord) async {
+        async let aqiA = try? aqiRepository.fetchAQI(coordinate: record.locationA.coordinate)
+        async let aqiB = try? aqiRepository.fetchAQI(coordinate: record.locationB.coordinate)
+        let (freshA, freshB) = await (aqiA, aqiB)
+
+        if let freshAQI = freshA, let pinA = state.locationA {
+            dispatch(.locationUpdated(
+                LocationPin(id: pinA.id, coordinate: pinA.coordinate,
+                            aqi: freshAQI, address: pinA.address, nickname: pinA.nickname),
+                .a
+            ))
+        }
+        if let freshAQI = freshB, let pinB = state.locationB {
+            dispatch(.locationUpdated(
+                LocationPin(id: pinB.id, coordinate: pinB.coordinate,
+                            aqi: freshAQI, address: pinB.address, nickname: pinB.nickname),
+                .b
+            ))
         }
     }
 
