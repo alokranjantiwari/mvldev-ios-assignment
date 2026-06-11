@@ -5,6 +5,9 @@ import SwiftUI
 struct BookingConfirmView: View {
     @ObservedObject var store: BookingConfirmStore
     @EnvironmentObject var coordinator: AppCoordinator
+    /// True when the user pressed V to proceed to Screen 4.
+    /// Prevents resetToMap() from firing on the onDisappear triggered by pushing Screen 4.
+    @State private var proceededToHistory = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -21,12 +24,14 @@ struct BookingConfirmView: View {
         }
         .background(DesignSystem.screenBg)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBack {
-            coordinator.resetToMap()
-        }
-        .navigationInteractivePopDisabled()
         .onAppear {
+            proceededToHistory = false
             store.dispatch(.appeared)
+        }
+        .onDisappear {
+            if !proceededToHistory {
+                coordinator.resetToMap()
+            }
         }
         .alert("Error", isPresented: Binding(
             get: { store.state.error != nil },
@@ -74,6 +79,7 @@ struct BookingConfirmView: View {
                 }
 
                 PrimaryVButton(title: "V") {
+                    proceededToHistory = true
                     coordinator.push(.bookingHistory)
                 }
             }

@@ -6,7 +6,13 @@ struct CachedLocationsView: View {
     @ObservedObject var store: CachedLocationsStore
     @EnvironmentObject var coordinator: AppCoordinator
 
-    private let rowLabels = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]
+    /// A → Z for the first 26 items; numeric fallback beyond that.
+    private func rowLabel(for index: Int) -> String {
+        guard index < 26,
+              let scalar = UnicodeScalar(UInt32(exactly: 65 + index) ?? 65)
+        else { return "\(index + 1)" }
+        return String(scalar)
+    }
 
     var body: some View {
         Group {
@@ -24,7 +30,7 @@ struct CachedLocationsView: View {
                                 Divider()
                             }
                             HStack(spacing: DesignSystem.headerTitleGap) {
-                                Text(index < rowLabels.count ? rowLabels[index] : "\(index + 1)")
+                                Text(rowLabel(for: index))
                                     .font(DesignSystem.historyListFont())
                                     .foregroundStyle(.black)
                                     .frame(width: DesignSystem.slotLetterWidth, alignment: .leading)

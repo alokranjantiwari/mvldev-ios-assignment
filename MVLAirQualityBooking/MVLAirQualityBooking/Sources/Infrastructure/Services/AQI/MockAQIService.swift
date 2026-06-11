@@ -4,15 +4,8 @@ import Foundation
 /// Returns deterministic values based on coordinates so different map positions
 /// show visually different AQI during development.
 final class MockAQIService: AQIServiceProtocol, Sendable {
-    // nonisolated(unsafe) allows mutation from tests while satisfying Sendable in Swift 6
-    nonisolated(unsafe) var shouldFail: Bool = false
-    nonisolated(unsafe) var simulatedDelay: UInt64 = 300_000_000
-
     func fetchAQI(lat: Double, lng: Double) async throws -> WAQIGeoFeedResponse {
-        try await Task.sleep(nanoseconds: simulatedDelay)
-        if shouldFail {
-            throw HTTPClientError.networkError(underlying: URLError(.notConnectedToInternet))
-        }
+        try await Task.sleep(nanoseconds: 300_000_000)
         // Deterministic mock AQI: varies with position so map drag shows live-feeling updates
         let mockAQI = Int((abs(lat) * 10 + abs(lng)).truncatingRemainder(dividingBy: 200)) + 1
         return WAQIGeoFeedResponse(

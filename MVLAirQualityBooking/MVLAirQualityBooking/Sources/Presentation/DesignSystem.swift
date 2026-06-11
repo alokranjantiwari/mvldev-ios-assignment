@@ -66,14 +66,6 @@ enum DesignSystem {
     }
 
     /// Back button chevron + label.
-    static func backButtonFont() -> Font {
-        .system(size: 17, weight: .semibold)
-    }
-
-    static func backButtonLabelFont() -> Font {
-        .system(size: 17)
-    }
-
     static let aqiBarH: CGFloat           = 60
     static let bottomContainerH: CGFloat  = 202
     static let bottomPanelH: CGFloat      = 168
@@ -111,11 +103,6 @@ enum DesignSystem {
     // Corner radii
     static let cornerRadius: CGFloat        = 8   // buttons, label cards, AQI pill
     static let fieldCornerRadius: CGFloat   = 4   // text field border
-
-    // Back button (DesignComponents)
-    static let backButtonIconSpacing: CGFloat = 4
-    static let backButtonHPad: CGFloat      = 12
-    static let backButtonVPad: CGFloat      = 7
 
     // Map — AQI floating pill
     static let aqiPillHPad: CGFloat         = 10

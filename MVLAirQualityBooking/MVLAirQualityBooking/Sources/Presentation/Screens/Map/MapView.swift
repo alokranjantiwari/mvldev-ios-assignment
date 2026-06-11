@@ -17,7 +17,7 @@ struct MapView: View {
             )
             .ignoresSafeArea()
 
-            Image("icon-pin")
+            Image(asset: MVLAirQualityBookingAsset.Assets.iconPin)
                 .resizable()
                 .frame(width: DesignSystem.pinW, height: DesignSystem.pinH)
                 .offset(y: -(DesignSystem.pinH / 2))
@@ -178,14 +178,16 @@ struct MapRepresentable: UIViewRepresentable {
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
-        map.delegate = context.coordinator
         map.showsUserLocation = true
         map.isRotateEnabled = false
+        // Set region before assigning delegate so the synchronous animated:false
+        // callbacks don't fire into onRegionChanged during a SwiftUI view-update pass.
         map.setRegion(
             MKCoordinateRegion(center: centerCoordinate.clCoordinate,
                                latitudinalMeters: 2000, longitudinalMeters: 2000),
             animated: false
         )
+        map.delegate = context.coordinator
         return map
     }
 
@@ -209,9 +211,10 @@ struct MapRepresentable: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-            if let v = mapView.subviews.first,
-               v.gestureRecognizers?.contains(where: {
-                   $0.state == .began || $0.state == .changed }) == true {
+            // If we didn't initiate this change programmatically, the user is interacting.
+            // Checking gesture recognizer state is unreliable in the simulator (mouse input),
+            // so we infer user intent from whether we set isProgrammaticMove ourselves.
+            if !isProgrammaticMove {
                 isUserDragging = true
             }
         }
@@ -219,8 +222,15 @@ struct MapRepresentable: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             defer { isUserDragging = false; isProgrammaticMove = false }
             guard !isProgrammaticMove else { return }
-            let c = mapView.centerCoordinate
-            onRegionChanged(Coordinate(latitude: c.latitude, longitude: c.longitude))
+            let coordinate = Coordinate(latitude: mapView.centerCoordinate.latitude,
+                                        longitude: mapView.centerCoordinate.longitude)
+            // Defer the store dispatch off the current run-loop tick.
+            // regionDidChangeAnimated can fire synchronously inside updateUIView (e.g. when
+            // the simulator runs animations instantly), which would mutate @Published state
+            // during a SwiftUI view update and trigger the "undefined behavior" warning.
+            DispatchQueue.main.async { [onRegionChanged] in
+                onRegionChanged(coordinate)
+            }
         }
     }
 }

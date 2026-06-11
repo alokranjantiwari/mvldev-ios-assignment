@@ -3,15 +3,10 @@ import Foundation
 /// Mock booking service — simulates POST /books and GET /books.
 /// Session bookings created via POST are prepended to the static sample list on GET.
 final class MockBookingService: BookingServiceProtocol, Sendable {
-    nonisolated(unsafe) var shouldFail: Bool = false
-
     private let sessionStore = MockBookingSessionStore()
 
     func createBooking(request: PostBooksRequest) async throws -> PostBooksResponse {
-        try await Task.sleep(nanoseconds: 500_000_000) // 0.5s simulated latency
-        if shouldFail {
-            throw HTTPClientError.networkError(underlying: URLError(.notConnectedToInternet))
-        }
+        try await Task.sleep(nanoseconds: 500_000_000)
         let response = PostBooksResponse(
             id: "BK-\(UUID().uuidString.prefix(8).uppercased())",
             a: request.a,
@@ -26,9 +21,6 @@ final class MockBookingService: BookingServiceProtocol, Sendable {
 
     func fetchBookings(year: Int, month: Int) async throws -> [BookRecordDTO] {
         try await Task.sleep(nanoseconds: 300_000_000)
-        if shouldFail {
-            throw HTTPClientError.networkError(underlying: URLError(.notConnectedToInternet))
-        }
         let session = await sessionStore.all()
         return session + MockBookingData.records
     }
