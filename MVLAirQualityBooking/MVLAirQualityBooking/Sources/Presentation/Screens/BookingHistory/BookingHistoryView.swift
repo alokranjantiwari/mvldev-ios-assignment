@@ -32,7 +32,10 @@ struct BookingHistoryView: View {
                         }
                         BookingHistoryPairRow(
                             locationAName: record.locationA.name,
-                            locationBName: record.locationB.name
+                            locationAqi: record.locationA.aqi,
+                            locationBName: record.locationB.name,
+                            locationBqi: record.locationB.aqi,
+                            price: record.price
                         )
                         .contentShape(Rectangle())
                         .onTapGesture {

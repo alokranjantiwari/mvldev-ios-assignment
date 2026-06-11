@@ -1,0 +1,32 @@
+[
+  {
+    "a": {
+      "latitude": 36.564,
+      "longitude": 127.001,
+      "aqi": 30,
+      "name": "서울 A 위치"
+    },
+    "b": {
+      "latitude": 36.567,
+      "longitude": 127,
+      "aqi": 40,
+      "name": "서울 B 위치"
+    },
+    "price": 10000
+  },
+  {
+    "a": {
+      "latitude": 36.577,
+      "longitude": 127.033,
+      "aqi": 50,
+      "name": "서울 C 위치"
+    },
+    "b": {
+      "latitude": 36.567,
+      "longitude": 127,
+      "aqi": 60,
+      "name": "서울 D 위치"
+    },
+    "price": 20000
+  }
+]

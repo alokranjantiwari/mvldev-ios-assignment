@@ -15,8 +15,9 @@ enum GeocodingMapper {
     ) -> String {
         guard let entries, !entries.isEmpty else { return "Unknown Location" }
         let top2 = entries
-            .sorted { $0.order > $1.order }
+            .sorted { $0.order > $1.order }   // find 2 with highest order values
             .prefix(2)
+            .sorted { $0.order < $1.order }   // re-sort ASC: outer/general area displayed first
             .map(\.name)
         return top2.joined(separator: ", ")
     }

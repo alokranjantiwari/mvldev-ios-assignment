@@ -32,6 +32,10 @@ enum DesignSystem {
         .system(size: 18, weight: .bold)
     }
 
+    static func historyPriceFont() -> Font {
+        .system(size: 15, weight: .semibold)
+    }
+
     /// Screen 4 — "Total Count" / "Total Price" labels.
     static func historySummaryLabelFont() -> Font {
         .system(size: 18, weight: .bold)
@@ -95,6 +99,8 @@ enum DesignSystem {
     /// Fixed column width for aqi/nickname labels so value sits close, not pushed to screen edge.
     static let metadataLabelWidth: CGFloat = 110
     static let historyPairCellHeight: CGFloat = 96
+    static let historyRowVPad: CGFloat        = 12
+    static let historyRowInnerSpacing: CGFloat = 4
     static let historyHeaderListGap: CGFloat  = 8
     static let bottomVHeight: CGFloat       = 56
     static let bottomVPad: CGFloat          = 32

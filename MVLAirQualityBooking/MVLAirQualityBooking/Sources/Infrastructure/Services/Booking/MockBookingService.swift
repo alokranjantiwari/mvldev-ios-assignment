@@ -49,25 +49,14 @@ private actor MockBookingSessionStore {
 }
 
 // MARK: - Mock History Data
-// Records match the exact JSON shape from the assignment spec.
-// Two spec-required records + one additional for richer testing.
+// Loaded from MockBookings.json — exact JSON from the assignment spec.
 
 private enum MockBookingData {
-    static let records: [BookRecordDTO] = [
-        BookRecordDTO(
-            a: BookLocationDTO(latitude: 36.564, longitude: 127.001, aqi: 30, name: "Seoul Location A"),
-            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 40, name: "Seoul Location B"),
-            price: 10000
-        ),
-        BookRecordDTO(
-            a: BookLocationDTO(latitude: 36.577, longitude: 127.033, aqi: 50, name: "Seoul Location C"),
-            b: BookLocationDTO(latitude: 36.567, longitude: 127.000, aqi: 60, name: "Seoul Location D"),
-            price: 20000
-        ),
-        BookRecordDTO(
-            a: BookLocationDTO(latitude: 37.564, longitude: 126.978, aqi: 75, name: "Seoul Location E"),
-            b: BookLocationDTO(latitude: 37.551, longitude: 126.988, aqi: 88, name: "Seoul Location F"),
-            price: 15000
-        )
-    ]
+    static let records: [BookRecordDTO] = {
+        guard let url = Bundle.main.url(forResource: "MockBookings", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([BookRecordDTO].self, from: data)
+        else { return [] }
+        return decoded
+    }()
 }

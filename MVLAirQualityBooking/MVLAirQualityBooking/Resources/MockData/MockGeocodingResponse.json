@@ -1,0 +1,63 @@
+{
+  "latitude": 0,
+  "longitude": 0,
+  "lookupSource": "coordinates",
+  "localityLanguageRequested": "en",
+  "continent": "Asia",
+  "continentCode": "AS",
+  "countryName": "South Korea",
+  "countryCode": "KR",
+  "principalSubdivision": "Seoul",
+  "principalSubdivisionCode": "KR-11",
+  "city": "Seoul",
+  "locality": "Yangjae 2(i)-dong",
+  "localityInfo": {
+    "administrative": [
+      {
+        "order": 2,
+        "adminLevel": 2,
+        "name": "South Korea",
+        "description": "republic in East Asia",
+        "isoName": "Korea (the Republic of)",
+        "isoCode": "KR",
+        "wikidataId": "Q884"
+      },
+      {
+        "order": 3,
+        "adminLevel": 1,
+        "name": "Seoul",
+        "description": "capital city of South Korea",
+        "isoName": "Seoul-teukbyeolsi",
+        "isoCode": "KR-11",
+        "wikidataId": "Q8684"
+      },
+      {
+        "order": 4,
+        "adminLevel": 6,
+        "name": "Seocho District",
+        "description": "one of the districts (gu) of Seoul, South Korea",
+        "wikidataId": "Q20395"
+      },
+      {
+        "order": 5,
+        "adminLevel": 8,
+        "name": "Yangjae 2(i)-dong"
+      }
+    ],
+    "informative": [
+      {
+        "order": 0,
+        "name": "Asia",
+        "description": "continent, mainly on the Earth's northeastern quadrant",
+        "isoCode": "AS",
+        "wikidataId": "Q48"
+      },
+      {
+        "order": 1,
+        "name": "Korean Peninsula",
+        "description": "peninsula in East Asia",
+        "wikidataId": "Q483134"
+      }
+    ]
+  }
+}

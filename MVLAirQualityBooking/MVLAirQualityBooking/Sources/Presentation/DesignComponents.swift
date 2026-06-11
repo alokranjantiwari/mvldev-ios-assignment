@@ -179,23 +179,32 @@ struct BookingSummaryLocationSection: View {
     }
 }
 
-// MARK: - Screen 4 — history pair cell (A + B, 96pt tall)
+// MARK: - Screen 4 — history record cell (A + B location info + price)
 
 struct BookingHistoryPairRow: View {
     let locationAName: String
+    let locationAqi: Int
     let locationBName: String
+    let locationBqi: Int
+    let price: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            pairLine(slot: "A", name: locationAName)
-            pairLine(slot: "B", name: locationBName)
+        VStack(alignment: .leading, spacing: DesignSystem.historyRowInnerSpacing) {
+            locationLine(slot: "A", name: locationAName, aqi: locationAqi)
+            locationLine(slot: "B", name: locationBName, aqi: locationBqi)
+            HStack {
+                Spacer()
+                Text(priceFormatted(price))
+                    .font(DesignSystem.historyPriceFont())
+                    .foregroundStyle(.black)
+            }
         }
-        .frame(height: DesignSystem.historyPairCellHeight, alignment: .center)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DesignSystem.screenHPad)
+        .padding(.vertical, DesignSystem.historyRowVPad)
     }
 
-    private func pairLine(slot: String, name: String) -> some View {
+    private func locationLine(slot: String, name: String, aqi: Int) -> some View {
         HStack(alignment: .center, spacing: DesignSystem.headerTitleGap) {
             Text(slot)
                 .font(DesignSystem.historyListFont())
@@ -206,8 +215,17 @@ struct BookingHistoryPairRow: View {
                 .foregroundStyle(.black)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: DesignSystem.headerTitleGap)
+            Text("aqi \(aqi)")
+                .font(DesignSystem.bodyFont(13))
+                .foregroundStyle(DesignSystem.aqiLabelColor)
         }
-        .frame(maxHeight: .infinity)
+    }
+
+    private func priceFormatted(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: value)) ?? "\(Int(value))"
     }
 }

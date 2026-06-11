@@ -3,64 +3,96 @@ import Testing
 
 struct GeocodingMapperTests {
 
-    @Test func administrativeNameUsesTopTwoByOrderDescending() {
+    // Uses the exact localityInfo example from the assignment spec.
+    // Expected: top-2 by highest order (Seocho District=4, Yangjae 2(i)-dong=5),
+    //           displayed in ascending order (general → specific).
+    @Test func administrativeNameDisplaysTopTwoInAscendingOrderOfHierarchy() {
         let dto = BigDataCloudResponse(
-            latitude: 0,
-            longitude: 0,
-            lookupSource: nil,
+            latitude: 37.4836,
+            longitude: 127.0333,
+            lookupSource: "coordinates",
             localityLanguageRequested: "en",
-            continent: nil,
-            continentCode: nil,
-            countryName: nil,
-            countryCode: nil,
-            principalSubdivision: nil,
-            principalSubdivisionCode: nil,
-            city: nil,
-            locality: nil,
+            continent: "Asia",
+            continentCode: "AS",
+            countryName: "South Korea",
+            countryCode: "KR",
+            principalSubdivision: "Seoul",
+            principalSubdivisionCode: "KR-11",
+            city: "Seoul",
+            locality: "Yangjae 2(i)-dong",
             postcode: nil,
             plusCode: nil,
             localityInfo: LocalityInfoDTO(
                 administrative: [
                     AdministrativeEntryDTO(
-                        name: "Country",
-                        description: nil,
-                        isoName: nil,
+                        name: "South Korea",
+                        description: "republic in East Asia",
+                        isoName: "Korea (the Republic of)",
                         order: 2,
-                        adminLevel: nil,
-                        isoCode: nil,
-                        wikidataId: nil,
+                        adminLevel: 2,
+                        isoCode: "KR",
+                        wikidataId: "Q884",
                         geonameId: nil
                     ),
                     AdministrativeEntryDTO(
-                        name: "City",
-                        description: nil,
-                        isoName: nil,
-                        order: 8,
-                        adminLevel: nil,
-                        isoCode: nil,
-                        wikidataId: nil,
+                        name: "Seoul",
+                        description: "capital city of South Korea",
+                        isoName: "Seoul-teukbyeolsi",
+                        order: 3,
+                        adminLevel: 1,
+                        isoCode: "KR-11",
+                        wikidataId: "Q8684",
                         geonameId: nil
                     ),
                     AdministrativeEntryDTO(
-                        name: "District",
+                        name: "Seocho District",
+                        description: "one of the districts (gu) of Seoul, South Korea",
+                        isoName: nil,
+                        order: 4,
+                        adminLevel: 6,
+                        isoCode: nil,
+                        wikidataId: "Q20395",
+                        geonameId: nil
+                    ),
+                    AdministrativeEntryDTO(
+                        name: "Yangjae 2(i)-dong",
                         description: nil,
                         isoName: nil,
-                        order: 6,
-                        adminLevel: nil,
+                        order: 5,
+                        adminLevel: 8,
                         isoCode: nil,
                         wikidataId: nil,
                         geonameId: nil
                     )
                 ],
-                informative: nil
+                informative: [
+                    InformativeEntryDTO(
+                        name: "Asia",
+                        description: "continent, mainly on the Earth's northeastern quadrant",
+                        isoName: nil,
+                        order: 0,
+                        isoCode: "AS",
+                        wikidataId: "Q48",
+                        geonameId: nil
+                    ),
+                    InformativeEntryDTO(
+                        name: "Korean Peninsula",
+                        description: "peninsula in East Asia",
+                        isoName: nil,
+                        order: 1,
+                        isoCode: nil,
+                        wikidataId: "Q483134",
+                        geonameId: nil
+                    )
+                ]
             )
         )
 
         let address = GeocodingMapper.toDomain(
             dto,
-            coordinate: Coordinate(latitude: 1, longitude: 2)
+            coordinate: Coordinate(latitude: 37.4836, longitude: 127.0333)
         )
-        #expect(address.administrativeName == "City, District")
+        #expect(address.administrativeName == "Seocho District, Yangjae 2(i)-dong")
     }
 }
 

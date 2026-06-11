@@ -52,7 +52,7 @@ struct LocalityInfoDTO: Decodable, Sendable {
 }
 
 /// One entry in localityInfo.administrative
-/// Assignment rule: sort by `order` descending (highest = most local), take top 2, join `name` with ", "
+/// Assignment rule: take top-2 entries by highest `order`; display in ascending order (general → specific); join with ", "
 struct AdministrativeEntryDTO: Decodable, Sendable {
     let name: String
     let description: String?
